@@ -2,6 +2,6 @@ name=Stay With Me - Sleep Freeze Fix
 id=SWMSleepFix
 author=richardcrites
 description=Unofficial patch. Stops the game freezing when you click Sleep with a Stay With Me companion. Bypasses Stay With Me's stacked sleep wrappers: the companion is parked before you lie down and the game's own sleep check then runs once, outside the bed action. Singleplayer only; does nothing in multiplayer. Requires Stay With Me.
-modversion=1.0
+modversion=1.1
 versionMin=42.22
 require=\Bridge

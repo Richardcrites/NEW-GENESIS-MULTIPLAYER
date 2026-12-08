@@ -18,7 +18,12 @@ Singleplayer only; does nothing in multiplayer.
 - `sleep: companion parked (true), waiting for the game to recount zombies` — you reached the bed.
 - `counters clear after N ticks: sleeping the game's way` — sleep handed to the game.
 
-If the game still freezes, send `console.txt`: the last `[SWMSleepFix]` line shows which step it reached.
+If the game still freezes, send `console.txt`. Version 1.1 also writes `[SWMSleepTrace]` lines:
+each sleep step (context-menu sleep functions and timed actions) logs `begin` and `end`, so the
+last `begin` with no `end` names the step that froze.
+
+**Existing saves:** Build 42 keeps a mod list per save. Enable the patch for the save itself
+(Load → select the save → Mods), not only in the main-menu Mods screen.
 
 ### What it changes
 Stay With Me wraps the game's "reached the bed" sleep function, re-wraps it whenever another
