@@ -77,6 +77,7 @@ local function wrapTable(tableName)
                 return traced(label, fn, ...)
             end
             T.wrapped[w] = true
+            if tableName == "ISWorldObjectContextMenu" and k == "onSleep" then T.outerOf = fn end
             tbl[k] = w
             n = n + 1
         end
@@ -171,6 +172,7 @@ end
 require "ISUI/ISWorldObjectContextMenu"
 if ISWorldObjectContextMenu ~= nil and not T.gameWrapped then
     T.gameWrapped = wrapFn(ISWorldObjectContextMenu, "onSleep", "GAME onSleep", true)
+    if T.gameWrapped then T.gameWrapper = ISWorldObjectContextMenu.onSleep end
 end
 
 -- Install on the first tick, after every mod's OnGameStart has run,

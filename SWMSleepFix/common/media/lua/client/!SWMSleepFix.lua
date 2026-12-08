@@ -45,6 +45,12 @@ if F.vanilla == nil and ISWorldObjectContextMenu ~= nil
         and ISWorldObjectContextMenu.onSleepWalkToComplete ~= F.gate then
     F.vanilla = ISWorldObjectContextMenu.onSleepWalkToComplete
 end
+-- The game's own Sleep click, before any mod wraps it.
+if F.gameOnSleep == nil and ISWorldObjectContextMenu ~= nil
+        and type(ISWorldObjectContextMenu.onSleep) == "function" then
+    F.gameOnSleep = ISWorldObjectContextMenu.onSleep
+end
+F.WALK_MS = 20000  -- companion stays parked this long waiting for you to reach the bed
 
 local function swm()
     local B, BS = rawget(_G, "Bridge"), rawget(_G, "BridgeSleep")
@@ -123,6 +129,16 @@ function F.gate(player, bed)
     local playerObj = getSpecificPlayer(player)
     if playerObj == nil then return end
 
+    -- Parked at the Sleep click: keep her parked, just wait for the recount.
+    if F.walking ~= nil then
+        F.walking = nil
+        local _, BS = swm()
+        F.pending = { player = player, bed = bed, ticks = 0, swmSleepFix = true }
+        BS.pending = F.pending
+        say("sleep: reached the bed, companion already parked, waiting for the game to recount zombies")
+        return
+    end
+
     if not companionNear(playerObj) then
         say("sleep: no companion near, the game decides")
         F.callGame(player, bed)
@@ -142,8 +158,60 @@ function F.gate(player, bed)
     say("sleep: companion parked (" .. tostring(parked) .. "), waiting for the game to recount zombies")
 end
 
+local function nowMs()
+    local t = 0
+    pcall(function() t = getTimestampMs() end)
+    return t
+end
+
+-- The game's own Sleep click, called directly: no mod's hook on it runs.
+-- The tracer, if present, logs it as "GAME onSleep".
+local function gameOnSleep()
+    local T = rawget(_G, "SWMSleepTrace")
+    if T ~= nil and type(T.gameWrapper) == "function" then return T.gameWrapper end
+    return F.gameOnSleep
+end
+
+-- 0. Replaces the Sleep click: park her first, then the game's own Sleep code only.
+function F.safeSleep(...)
+    local fn = gameOnSleep()
+    if type(fn) ~= "function" then
+        say("the game's Sleep click function was not found; nothing done")
+        return
+    end
+    if multiplayer() or swm() == nil then return fn(...) end
+    local playerObj = getSpecificPlayer(0)
+    if playerObj ~= nil and companionNear(playerObj) and F.walking == nil and F.pending == nil then
+        local B, BS = swm()
+        local parked = false
+        pcall(function() parked = B.sleepParkNow() == true end)
+        F.walking = { at = nowMs(), swmSleepFix = true }
+        BS.pending = F.walking
+        say("Sleep clicked: companion parked (" .. tostring(parked) .. ") before walking to the bed")
+    else
+        say("Sleep clicked: no companion near")
+    end
+    say("Sleep clicked: running the game's own Sleep code (mod hooks on the click skipped)")
+    local res = { pcall(fn, ...) }
+    if not res[1] then
+        say("game Sleep click failed: " .. tostring(res[2]))
+        F.walking = nil
+        F.clearPending()
+        return
+    end
+    say("Sleep clicked: the game's Sleep code returned")
+    return unpack(res, 2)
+end
+
 -- 3. Finish the sleep outside the bed action.
 function F.tick()
+    local w = F.walking
+    if w ~= nil and nowMs() - w.at > F.WALK_MS then
+        F.walking = nil
+        local _, BS = swm()
+        if BS ~= nil and BS.pending == w then BS.pending = nil end
+        say("did not reach the bed in time (cancelled, or the game said no): companion may come back")
+    end
     local p = F.pending
     if p ~= nil then
         p.ticks = p.ticks + 1
@@ -164,7 +232,8 @@ function F.tick()
         end
     end
     F.n = (F.n or 0) + 1
-    if F.n % F.RECHECK == 0 then F.install("check") end
+    if F.n == 1 then F.install("first tick")
+    elseif F.n % F.RECHECK == 0 then F.install("check") end
 end
 
 -- Take over from Stay With Me's sleep wrapper (singleplayer only).
@@ -191,6 +260,16 @@ function F.install(when)
         say("Stay With Me sleep wrapper switched off")
     end
 
+    if type(gameOnSleep()) == "function" and ISWorldObjectContextMenu.onSleep ~= F.safeSleep then
+        local T = rawget(_G, "SWMSleepTrace")
+        local current = ISWorldObjectContextMenu.onSleep
+        if not (T ~= nil and T.wrapped ~= nil and T.wrapped[current] and T.outerOf == F.safeSleep) then
+            ISWorldObjectContextMenu.onSleep = F.safeSleep
+            ISWorldObjectContextMenu.bridgeSleepTalkHooked = true
+            say("Sleep click replaced (" .. tostring(when) .. "): mod hooks on it skipped")
+        end
+    end
+
     if ISWorldObjectContextMenu.onSleepWalkToComplete ~= F.gate then
         ISWorldObjectContextMenu.onSleepWalkToComplete = F.gate
         say("sleep gate installed (" .. tostring(when) .. "), game function "
@@ -201,6 +280,7 @@ end
 if Events ~= nil then
     if Events.OnGameStart ~= nil then
         Events.OnGameStart.Add(function()
+            F.walking = nil
             F.pending = nil
             F.running = false
             local ok, err = pcall(F.install, "game start")

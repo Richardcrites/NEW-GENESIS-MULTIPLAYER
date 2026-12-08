@@ -25,7 +25,14 @@ last `begin` with no `end` names the step that froze.
 **Existing saves:** Build 42 keeps a mod list per save. Enable the patch for the save itself
 (Load → select the save → Mods), not only in the main-menu Mods screen.
 
-### What it changes
+### What it changes (1.3)
+Logs from 1.1 showed the freeze happens the instant **Sleep** is clicked, inside
+`ISWorldObjectContextMenu.onSleep`, before the walk to the bed. Version 1.3 replaces that click:
+it parks the companion first (so she can't block the bed), then runs only the game's own Sleep
+code, skipping every mod's hook on the click (including Stay With Me's goodnight line). She stays
+parked until you reach the bed, or for 20 seconds if you never get there.
+
+### Earlier behaviour (still in place)
 Stay With Me wraps the game's "reached the bed" sleep function, re-wraps it whenever another
 mod replaces it, and temporarily patches the zombie counters so its zombie-bodied companion
 doesn't block sleep. The freeze happened inside that function. This patch replaces that chain
