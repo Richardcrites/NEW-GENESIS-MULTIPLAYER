@@ -25,6 +25,20 @@ last `begin` with no `end` names the step that froze.
 **Existing saves:** Build 42 keeps a mod list per save. Enable the patch for the save itself
 (Load → select the save → Mods), not only in the main-menu Mods screen.
 
+### Hide / bring back companion (1.4)
+Stay With Me's companion is a zombie body, so the game counts her as a zombie near you and
+refuses sleep and fast-forward while she is close.
+
+- **Right-click** anywhere → **Companion: hide (sleep / fast-forward)**. Her body is put away
+  exactly like Stay With Me does before a save (`Bridge.onSave`), keeping items, mode, pose and
+  fight settings. Stay With Me's automatic return a minute later is held off.
+- **Right-click** → **Companion: bring back**. She reappears where she was; in follow mode she
+  walks back to you.
+- She **stays hidden across save/load** until you bring her back.
+- Optional **key**: Sandbox options → *Stay With Me - Sleep Fix* → *Hide/bring back key*
+  (key code, 0 = none; e.g. 35 = H).
+- Sandbox *Hide companion while you go to sleep* (default on) does it automatically for Sleep.
+
 ### What it changes (1.3)
 Logs from 1.1 showed the freeze happens the instant **Sleep** is clicked, inside
 `ISWorldObjectContextMenu.onSleep`, before the walk to the bed. Version 1.3 replaces that click:

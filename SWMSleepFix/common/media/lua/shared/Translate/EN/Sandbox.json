@@ -1,0 +1,7 @@
+{
+    "Sandbox_SWMSleepFix": "Stay With Me - Sleep Fix",
+    "Sandbox_SWMSleepFix_HideOnSleep": "Hide companion while you go to sleep",
+    "Sandbox_SWMSleepFix_HideOnSleep_tooltip": "When you click Sleep, her body is put away so the game does not count her as a zombie near you; she comes back when you wake (or after 20 seconds if you never reach the bed). Singleplayer only.",
+    "Sandbox_SWMSleepFix_HideKey": "Hide/bring back key",
+    "Sandbox_SWMSleepFix_HideKey_tooltip": "Key code that hides or brings back the companion (0 = no key; the right-click menu always works). Examples: 35 = H, 37 = K, 44 = Z, 199 = Home. Singleplayer only."
+}

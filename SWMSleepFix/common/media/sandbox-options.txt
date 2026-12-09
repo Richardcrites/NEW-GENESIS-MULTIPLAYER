@@ -1,0 +1,15 @@
+VERSION = 1,
+
+option SWMSleepFix.HideOnSleep
+{
+    type = boolean, default = true,
+    page = SWMSleepFix,
+    translation = SWMSleepFix_HideOnSleep,
+}
+
+option SWMSleepFix.HideKey
+{
+    type = integer, min = 0, max = 255, default = 0,
+    page = SWMSleepFix,
+    translation = SWMSleepFix_HideKey,
+}

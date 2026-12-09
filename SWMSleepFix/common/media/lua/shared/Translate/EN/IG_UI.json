@@ -1,0 +1,5 @@
+{
+    "IGUI_SWMSleepFix_Hide": "Companion: hide (sleep / fast-forward)",
+    "IGUI_SWMSleepFix_Hide_tooltip": "Removes her body like a save does, so the game stops counting her as a zombie near you. Bring her back from this menu.",
+    "IGUI_SWMSleepFix_BringBack": "Companion: bring back"
+}

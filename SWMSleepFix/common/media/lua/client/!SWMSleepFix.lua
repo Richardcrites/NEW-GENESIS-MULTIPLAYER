@@ -78,6 +78,11 @@ local function gameSleep()
     return fn
 end
 
+local function autoHide()
+    if type(F.option) ~= "function" then return true end
+    return F.option("HideOnSleep", true) ~= false
+end
+
 local function companionNear(playerObj)
     local B, BS = swm()
     if B == nil then return false end
@@ -139,8 +144,8 @@ function F.gate(player, bed)
         return
     end
 
-    if not companionNear(playerObj) then
-        say("sleep: no companion near, the game decides")
+    if not autoHide() or not companionNear(playerObj) then
+        say("sleep: no companion near (or hiding on sleep is off), the game decides")
         F.callGame(player, bed)
         return
     end
@@ -181,7 +186,7 @@ function F.safeSleep(...)
     end
     if multiplayer() or swm() == nil then return fn(...) end
     local playerObj = getSpecificPlayer(0)
-    if playerObj ~= nil and companionNear(playerObj) and F.walking == nil and F.pending == nil then
+    if autoHide() and playerObj ~= nil and companionNear(playerObj) and F.walking == nil and F.pending == nil then
         local B, BS = swm()
         local parked = false
         pcall(function() parked = B.sleepParkNow() == true end)
