@@ -2,6 +2,6 @@ name=Stay With Me - Sleep Freeze Fix
 id=SWMSleepFix
 author=richardcrites
 description=Unofficial patch for Stay With Me (singleplayer). Fixes the freeze on Sleep, hides the companion while you go to sleep, and adds a Hide / Bring back companion command (right-click menu or a key) so the game stops counting her as a zombie near you for sleep and fast-forward. Requires Stay With Me.
-modversion=1.4
+modversion=1.5
 versionMin=42.22
 require=\Bridge

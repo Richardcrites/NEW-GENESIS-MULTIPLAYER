@@ -25,6 +25,14 @@ last `begin` with no `end` names the step that froze.
 **Existing saves:** Build 42 keeps a mod list per save. Enable the patch for the save itself
 (Load → select the save → Mods), not only in the main-menu Mods screen.
 
+### Sleep now (safe) (1.5)
+Right-click a bed → **Sleep now (safe)** (or *Sleep now on the floor (safe)* elsewhere).
+It goes straight to sleep with the steps the game takes at the very end of going to bed
+(hours from tiredness, bed quality and traits; fade out; faster clock) and never runs the
+game's Sleep click, where the freeze was logged. Best after **Rest** on the bed, which works.
+Refuses when you are not tired enough or a zombie is chasing you or very close. Steps are
+logged as `[SWMSleepNow] step n/5`.
+
 ### Hide / bring back companion (1.4)
 Stay With Me's companion is a zombie body, so the game counts her as a zombie near you and
 refuses sleep and fast-forward while she is close.

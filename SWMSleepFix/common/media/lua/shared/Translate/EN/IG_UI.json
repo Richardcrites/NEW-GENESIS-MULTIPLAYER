@@ -1,5 +1,10 @@
 {
     "IGUI_SWMSleepFix_Hide": "Companion: hide (sleep / fast-forward)",
     "IGUI_SWMSleepFix_Hide_tooltip": "Removes her body like a save does, so the game stops counting her as a zombie near you. Bring her back from this menu.",
-    "IGUI_SWMSleepFix_BringBack": "Companion: bring back"
+    "IGUI_SWMSleepFix_BringBack": "Companion: bring back",
+    "IGUI_SWMSleepNow_Bed": "Sleep now (safe)",
+    "IGUI_SWMSleepNow_Floor": "Sleep now on the floor (safe)",
+    "IGUI_SWMSleepNow_tooltip": "Goes straight to sleep without the game's Sleep click, which freezes with some mods. Best after Rest on the bed.",
+    "IGUI_SWMSleepNow_NotTired": "I'm not tired enough.",
+    "IGUI_SWMSleepNow_Danger": "Not with zombies this close."
 }
