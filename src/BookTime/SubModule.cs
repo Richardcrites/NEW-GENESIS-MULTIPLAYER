@@ -8,7 +8,7 @@ namespace BookTime;
 
 public class SubModule : MBSubModuleBase
 {
-	public const string Version = "2.1.2";
+	public const string Version = "2.1.3";
 
 	internal static Harmony H;
 
@@ -22,7 +22,7 @@ public class SubModule : MBSubModuleBase
 		{
 			H = new Harmony("booktime.rot");
 			H.PatchAll(typeof(SubModule).Assembly);
-			Cfg.Log("Book Time 2.1.0 loaded.");
+			Cfg.Log("Book Time " + Version + " loaded.");
 		}
 		catch (Exception ex)
 		{
@@ -37,6 +37,10 @@ public class SubModule : MBSubModuleBase
 		{
 			_installed = true;
 			Mcm.Register();
+			if (H != null)
+			{
+				Convivium.PatchInvite(H);
+			}
 		}
 	}
 

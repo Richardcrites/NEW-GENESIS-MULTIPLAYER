@@ -284,6 +284,11 @@ public static class Occasions
 		}
 	}
 
+	public static bool Within(Settlement s, Hero host)
+	{
+		return Near(s, host);
+	}
+
 	private static bool Near(Settlement s, Hero host)
 	{
 		try
@@ -491,6 +496,7 @@ public static class Occasions
 				}
 				Keep(o2);
 			}
+			Convivium.Daily();
 		}
 		catch (Exception ex)
 		{
@@ -674,6 +680,7 @@ public static class Occasions
 				bool found;
 				string text = CommandLineFunctionality.CallFunction("convivium.start_feast", new List<string> { s.StringId, o.Tier }, out found);
 				Cfg.Log(string.Concat("Feast at ", s.Name, " (", o.Reason, ", ", o.Tier, "): Convivium says: ", text));
+				HandOver(o, s);
 			}
 			else
 			{
@@ -687,6 +694,33 @@ public static class Occasions
 		catch (Exception ex2)
 		{
 			Cfg.Log("feast begin: " + ex2.Message);
+		}
+	}
+
+	private static void HandOver(Occasion o, Settlement s)
+	{
+		try
+		{
+			if (!Convivium.Present)
+			{
+				return;
+			}
+			int num = 0;
+			foreach (string id in o.Lords.ToList())
+			{
+				MobileParty mobileParty = MobileParty.All.FirstOrDefault((MobileParty x) => x.StringId == id);
+				if (mobileParty != null && mobileParty.LeaderHero != null && Convivium.AddGuest(s, mobileParty.LeaderHero))
+				{
+					num++;
+				}
+			}
+			ReleaseAll(o);
+			o.Ended = true;
+			Cfg.Log(string.Concat("Feast at ", s.Name, ": handed to Convivium (", num, " lord(s) of ours on its guest list)."));
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("feast hand-over: " + ex.Message);
 		}
 	}
 

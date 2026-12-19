@@ -57,7 +57,7 @@ internal static class Mcm
 		N("3. Tourneys and feasts", "TourneyDays", "Days the lists stay open", 1f, 10f, string.Empty),
 		N("3. Tourneys and feasts", "LordsToTourney", "Lords who ride to a tourney", 0f, 20f, string.Empty),
 		B("3. Tourneys and feasts", "OccasionFeasts", "Feasts for an occasion", "Through Convivium's own feast, if it's installed."),
-		B("3. Tourneys and feasts", "HostToFeasts", "The lord you ride with goes to feasts", "When a feast is cried within reach and his realm isn't at war with the host's, the knight or lord you serve sets out in time to arrive, and stays the day of the feast."),
+		B("3. Tourneys and feasts", "HostToFeasts", "The lord you ride with goes to feasts", "When a feast is cried within reach and his realm isn't at war with the host's, the knight or lord you serve sets out in time to arrive. With Convivium he joins its guest list, and you may enter the hall as his squire."),
 		N("3. Tourneys and feasts", "FeastLeadDays", "Days between the news and the feast", 0f, 30f, string.Empty),
 		B("3. Tourneys and feasts", "Announce", "Tell me of tourneys and feasts", "Those cried in your realm or within reach."),
 		B("4. Sieges and marches", "PaceMatchCamps", "Pace sieges and armies to the night camps", "Book Time measures how much of the day the hosts spend camped and slows sieges and armies to match - so relief can ride in time."),
