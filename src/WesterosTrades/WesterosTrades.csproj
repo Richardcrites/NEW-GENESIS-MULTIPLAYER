@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>WesterosTrades</AssemblyName>
     <RootNamespace>WesterosTrades</RootNamespace>
-    <Version>1.0.3</Version>
+    <Version>1.0.4</Version>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Web.Extensions" />

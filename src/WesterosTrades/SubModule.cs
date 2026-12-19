@@ -8,7 +8,7 @@ namespace WesterosTrades;
 
 public class SubModule : MBSubModuleBase
 {
-	public const string Version = "1.0.3";
+	public const string Version = "1.0.4";
 
 	private static bool _installed;
 
