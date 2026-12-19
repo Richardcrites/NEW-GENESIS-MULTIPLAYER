@@ -14,7 +14,7 @@ public class SubModule : MBSubModuleBase
 	{
 		base.OnSubModuleLoad();
 		Cfg.Load();
-		Cfg.Log("Westeros Tourneys 1.0.0 loaded.");
+		Cfg.Log("Westeros Tourneys " + Version + " loaded.");
 	}
 
 	protected override void OnBeforeInitialModuleScreenSetAsRoot()
