@@ -244,7 +244,7 @@ public class Lessons : WkSystem
 		}
 	}
 
-	public void LessonDone(Hero m, float seconds, int landed, int taken, bool won)
+	public void LessonDone(Hero m, float seconds, int landed, int taken, bool won, SkillObject used = null)
 	{
 		if (seconds < (float)Cfg.S.LessonMinSeconds && landed + taken == 0)
 		{
@@ -253,7 +253,7 @@ public class Lessons : WkSystem
 		}
 		St.LessonDay = Today;
 		Hero mainHero = Hero.MainHero;
-		SkillObject skillObject = W.BestMeleeSkill(mainHero);
+		SkillObject skillObject = used ?? W.BestMeleeSkill(mainHero);
 		float num = Factor(m, skillObject);
 		int num2 = (int)((float)Cfg.S.LessonXp * num) + landed * Cfg.S.SparXpPerBlow * ((!won) ? 1 : 2);
 		mainHero.AddSkillXp(skillObject, num2);

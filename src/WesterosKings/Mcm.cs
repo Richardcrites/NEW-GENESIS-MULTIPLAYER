@@ -65,7 +65,7 @@ internal static class Mcm
 		N("1. Squire & knighthood", "KnightSeptMaxDistance", "Farthest sept he'll ride for", 20f, 400f, string.Empty),
 		B("1. Squire & knighthood", "KnightingCeremony", "Knighting ceremony scene", "Sept (anointed), roadside or field (valor)."),
 		B("1. Squire & knighthood", "AddSerToName", "Add \"Ser\" to your name when knighted", string.Empty),
-		N("1. Squire & knighthood", "LessonXp", "XP for a full lesson with your knight", 0f, 2000f, "Scaled x0.5 to x2 by how far your knight is ahead of you."),
+		N("1. Squire & knighthood", "LessonXp", "XP for a full lesson with your knight", 0f, 2000f, "Goes to the skill of the weapon you fight with (your best melee skill if unarmed). Scaled x0.5 to x2 by how far your knight is ahead of you in it."),
 		B("1. Squire & knighthood", "SparInLessons", "Your knight spars with you in lessons", "A real bout; no one is hurt."),
 		N("1. Squire & knighthood", "CampXpPerHour", "XP per hour of drill while his company rests", 0f, 200f, string.Empty),
 		N("1. Squire & knighthood", "DailySquireXp", "Daily XP riding with your knight", 0f, 200f, string.Empty),

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
@@ -43,6 +45,10 @@ public class LessonLogic : MissionLogic
 
 	private const float Reserve = 2000f;
 
+	private const float HitWeight = 3f;
+
+	private readonly Dictionary<SkillObject, float> _use = new Dictionary<SkillObject, float>();
+
 	public LessonLogic(Hero k)
 	{
 		_knight = k;
@@ -77,12 +83,15 @@ public class LessonLogic : MissionLogic
 					End("The bout is broken off.");
 					return;
 				}
+				SkillObject held = HeldSkill(_me);
+				Use(held, dt);
 				float health = _k.Health;
 				float health2 = _me.Health;
 				if (health < _kPrev - 0.5f)
 				{
 					_kLost += _kPrev - health;
 					_landed++;
+					Use(held, HitWeight);
 				}
 				if (health2 < _mePrev - 0.5f)
 				{
@@ -125,10 +134,51 @@ public class LessonLogic : MissionLogic
 		}
 	}
 
+	private void Use(SkillObject s, float w)
+	{
+		if (s != null)
+		{
+			_use.TryGetValue(s, out float v);
+			_use[s] = v + w;
+		}
+	}
+
+	internal static SkillObject HeldSkill(Agent a)
+	{
+		try
+		{
+			if (a == null || !a.IsActive())
+			{
+				return null;
+			}
+			EquipmentIndex i = a.GetPrimaryWieldedItemIndex();
+			if (i < EquipmentIndex.WeaponItemBeginSlot || i > EquipmentIndex.Weapon3)
+			{
+				return null;
+			}
+			SkillObject s = a.Equipment[i].CurrentUsageItem?.RelevantSkill;
+			return (s == DefaultSkills.OneHanded || s == DefaultSkills.TwoHanded || s == DefaultSkills.Polearm) ? s : null;
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
+	private SkillObject UsedSkill()
+	{
+		if (_use.Count == 0)
+		{
+			Use(HeldSkill(_me ?? Mission.Current?.MainAgent), 1f);
+		}
+		return (_use.Count == 0) ? null : _use.OrderByDescending((KeyValuePair<SkillObject, float> kv) => kv.Value).First().Key;
+	}
+
 	private void Begin()
 	{
 		_phase = 2;
 		_me = base.Mission.MainAgent;
+		Use(HeldSkill(_me), 1f);
 		if (_me == null || _k == null || !Cfg.S.SparInLessons)
 		{
 			if (_k != null)
@@ -210,7 +260,7 @@ public class LessonLogic : MissionLogic
 		float seconds = ((Mission.Current == null) ? 0f : (Mission.Current.CurrentTime - _start));
 		try
 		{
-			Lessons.I.LessonDone(_knight, seconds, _landed, _taken, _won);
+			Lessons.I.LessonDone(_knight, seconds, _landed, _taken, _won, UsedSkill());
 		}
 		catch (Exception ex)
 		{
