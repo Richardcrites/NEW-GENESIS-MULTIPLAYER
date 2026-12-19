@@ -8,7 +8,7 @@ namespace BookTime;
 
 public class SubModule : MBSubModuleBase
 {
-	public const string Version = "2.1.0";
+	public const string Version = "2.1.1";
 
 	internal static Harmony H;
 

@@ -121,6 +121,8 @@ public static class NightCamp
 
 	private static readonly HashSet<string> _ever = new HashSet<string>();
 
+	private static readonly HashSet<string> _stirred = new HashSet<string>();
+
 	private static int _nightKey = -1;
 
 	private static bool _meCamped;
@@ -205,9 +207,11 @@ public static class NightCamp
 			}
 			_rodeOn.Clear();
 			_meRodeOn = false;
+			_stirred.Clear();
 			return;
 		}
 		int num = NightKey();
+		bool lastHour = !IsNight((currentHourInDay + 1f) % 24f);
 		_counting = num != _nightKey;
 		_why.Clear();
 		if (num != _nightKey)
@@ -239,6 +243,16 @@ public static class NightCamp
 					{
 						Host("breaks camp - there's danger near");
 					}
+					continue;
+				}
+				if (_stirred.Contains(item.Id))
+				{
+					continue;
+				}
+				if (lastHour && NeedsThink(item))
+				{
+					Stir(mobileParty);
+					_stirred.Add(item.Id);
 					continue;
 				}
 				try
@@ -424,6 +438,40 @@ public static class NightCamp
 			}
 		}
 		return false;
+	}
+
+	private static bool NeedsThink(CampRecord rec)
+	{
+		try
+		{
+			if (Occasions.RidingTo(rec.Id) != null)
+			{
+				return false;
+			}
+			Settlement settlement = ((rec.WasLocked || rec.TargetSettlement.Length <= 0) ? null : Settlement.Find(rec.TargetSettlement));
+			return (settlement == null || settlement.IsUnderSiege) && (!rec.HasPoint || rec.WasLocked);
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	private static void Stir(MobileParty p)
+	{
+		try
+		{
+			p.Ai.SetDoNotMakeNewDecisions(doNotMakeNewDecisions: false);
+			p.Ai.RethinkAtNextHourlyTick = true;
+			if (p.StringId == _hostId)
+			{
+				Cfg.Log("Host stirs before first light: " + p.Name + " will choose his road by dawn.");
+			}
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("stir " + p.StringId + ": " + ex.Message);
+		}
 	}
 
 	private static void Release(CampRecord rec, MobileParty p)
