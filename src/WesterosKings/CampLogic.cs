@@ -596,7 +596,7 @@ public class CampLogic : MissionLogic
 
 	private void Pitch()
 	{
-		float turn = Rad(Cfg.S.CampTentTurn);
+		float turn = Rad(Cfg.S.CampTentTurn + 180f);
 		GameEntity gameEntity = Place(_c, Dir(_a0), 0f, "campfire", "fire_stones_bonfire");
 		Keep(_c, (!Solo) ? 5f : 3.8f);
 		Firelight(_c, (!Solo) ? 14f : 11f, (!Solo) ? 120f : 90f);

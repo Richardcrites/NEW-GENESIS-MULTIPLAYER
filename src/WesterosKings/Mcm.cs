@@ -134,7 +134,7 @@ internal static class Mcm
 		N("2. Riding with your knight", "CampEventChance", "Camp: chance of a night event", 0f, 1f, "Outlaws out of the dark, a deserter, a stranger at the fire."),
 		N("2. Riding with your knight", "CampBanterSeconds", "Camp: seconds between companions' talk", 60f, 900f, "AI Influence."),
 		B("2. Riding with your knight", "CampInArmour", "Camp: in armour", "Off = camp clothes."),
-		N("2. Riding with your knight", "CampTentTurn", "Camp: turn tents (degrees)", -180f, 180f, "If the tent doors face away from the fire, try 180 (or 90 / -90)."),
+		N("2. Riding with your knight", "CampTentTurn", "Camp: turn tents (degrees)", -180f, 180f, "Extra turn on top of the built-in one. 0 = doors face the fire; if a tent set still faces wrong, try 180 (or 90 / -90)."),
 		B("2. Riding with your knight", "CampSitPose", "Camp: sitting pose", "Action name for sitting by the fire."),
 		B("2. Riding with your knight", "CampSleepPose", "Camp: sleeping pose", "Action name for men asleep by the tents."),
 		N("8a. More: Squire & Knighthood", "StudyXp", "XP for studying a book with your knight", 0f, 2000f, "Once a day in full: in the hall, a tavern or by the camp fire, the book open in your hands."),

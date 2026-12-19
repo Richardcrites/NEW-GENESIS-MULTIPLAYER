@@ -2,7 +2,7 @@
 <Module>
   <Name value="Westeros Kings" />
   <Id value="WesterosKings" />
-  <Version value="v2.10.9" />
+  <Version value="v2.10.10" />
   <SingleplayerModule value="true" />
   <MultiplayerModule value="false" />
   <DefaultModule value="false" />
