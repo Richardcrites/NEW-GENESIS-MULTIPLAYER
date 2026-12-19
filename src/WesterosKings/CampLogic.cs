@@ -1626,7 +1626,7 @@ public class CampLogic : MissionLogic
 		{
 			Vec2 pos = World.HereOrNearest()?.GetPosition2D ?? MobileParty.MainParty.GetPosition2D;
 			return (from h in (from h in Hero.AllAliveHeroes
-					where h.Occupation == Occupation.Wanderer && h.PartyBelongedTo == null && !h.IsPrisoner && h.CompanionOf == null && h.CurrentSettlement != null && h.Age >= 16f
+					where h.Occupation == Occupation.Wanderer && h.PartyBelongedTo == null && !h.IsPrisoner && h.CompanionOf == null && h.CurrentSettlement != null && h.Age >= 16f && !LoreFigure(h)
 					orderby h.CurrentSettlement.GetPosition2D.DistanceSquared(pos)
 					select h).Take(6)
 				orderby MBRandom.RandomFloat
@@ -1636,6 +1636,38 @@ public class CampLogic : MissionLogic
 		{
 			return null;
 		}
+	}
+
+	// Realm of Thrones makes some lore characters wanderers (Samwell Tarly, for one). They should
+	// not wander into a night camp as nameless travellers: leave out anyone on the knight lists,
+	// which name the lore characters, and anyone who belongs to a clan.
+	private static bool LoreFigure(Hero h)
+	{
+		try
+		{
+			if (h.Clan != null)
+			{
+				return true;
+			}
+			if (W.NameListed(h, Cfg.S.AlwaysKnightNames) || W.NameListed(h, Cfg.S.NotKnightNames))
+			{
+				return true;
+			}
+			// Also catch names with an epithet, such as "Samwell Tarly the Prophet".
+			string text = ((h.Name == null) ? string.Empty : h.Name.ToString());
+			foreach (string item in ((Cfg.S.AlwaysKnightNames ?? string.Empty) + "," + (Cfg.S.NotKnightNames ?? string.Empty)).Split(','))
+			{
+				string text2 = item.Trim();
+				if (text2.Length > 0 && text.StartsWith(text2 + " ", StringComparison.OrdinalIgnoreCase))
+				{
+					return true;
+				}
+			}
+		}
+		catch
+		{
+		}
+		return false;
 	}
 
 	private void Visit()
