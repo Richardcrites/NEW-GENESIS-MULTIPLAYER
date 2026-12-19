@@ -471,6 +471,11 @@ public class Traders : CampaignBehaviorBase
 			{
 				item.Loc = "center";
 			}
+			else if (!_reserved.Contains(locationWithId) && Shut(s, locationWithId, out var why))
+			{
+				item.Loc = "center";
+				Cfg.Log(string.Concat(item.HomeLoc, " at ", s.Name, " can't be entered (", why, ") - the ", item.Label, " trades in the square."));
+			}
 			else if (locationWithId.IsReserved && !_reserved.Contains(locationWithId))
 			{
 				item.Loc = "center";
@@ -481,7 +486,17 @@ public class Traders : CampaignBehaviorBase
 				try
 				{
 					locationWithId.ReserveLocation(new TextObject("{=!}" + ShopName(item)), new TextObject("{=!}" + ShopName(item)));
-					_reserved.Add(locationWithId);
+					if (!locationWithId.CanPlayerEnter())
+					{
+						locationWithId.RemoveReservation();
+						item.Loc = "center";
+						Cfg.Log(string.Concat(item.HomeLoc, " at ", s.Name, " can't be entered (the game doesn't let the player in) - the ", item.Label, " trades in the square."));
+					}
+					else
+					{
+						_reserved.Add(locationWithId);
+						Cfg.Log(string.Concat(item.HomeLoc, " at ", s.Name, " is the ", item.Label, "'s shop."));
+					}
 				}
 				catch (Exception ex)
 				{
@@ -490,6 +505,32 @@ public class Traders : CampaignBehaviorBase
 				}
 			}
 		}
+	}
+
+	// A house door can only be a shop if the player can actually walk through it.
+	private static bool Shut(Settlement s, Location l, out string why)
+	{
+		why = string.Empty;
+		try
+		{
+			int num = ((s.Town == null) ? 1 : s.Town.GetWallLevel());
+			string sceneName = l.GetSceneName(num);
+			if (string.IsNullOrEmpty(sceneName) && l.GetSceneCount() > 0)
+			{
+				sceneName = l.GetSceneName(Math.Max(0, Math.Min(num, l.GetSceneCount()) - 1));
+			}
+			if (string.IsNullOrEmpty(sceneName))
+			{
+				why = "no interior scene in this town";
+				return true;
+			}
+		}
+		catch (Exception ex)
+		{
+			why = ex.Message;
+			return true;
+		}
+		return false;
 	}
 
 	private void Unreserve()

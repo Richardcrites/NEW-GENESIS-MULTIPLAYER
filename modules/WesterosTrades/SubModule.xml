@@ -2,7 +2,7 @@
 <Module>
   <Name value="Westeros Trades" />
   <Id value="WesterosTrades" />
-  <Version value="v1.0.2" />
+  <Version value="v1.0.3" />
   <SingleplayerModule value="true" />
   <MultiplayerModule value="false" />
   <DefaultModule value="false" />
