@@ -5,14 +5,15 @@ Source for my Mount & Blade II: Bannerlord mods, built for **Bannerlord 1.5.7** 
 
 | Mod | Folder | Version | Depends on |
 | --- | --- | --- | --- |
-| Westeros Kings | `src/WesterosKings` | 2.10.4 | Banner Kings, MCM, Harmony; optional AI Influence, Artem's Hunts, Hedge Knights, MasterStrikes |
+| Westeros Kings | `src/WesterosKings` | 2.10.5 | Banner Kings, MCM, Harmony; optional AI Influence, Artem's Hunts, Hedge Knights, MasterStrikes |
 | Book Time | `src/BookTime` | 2.1.0 | MCM, Harmony |
 | Westeros Tourneys | `src/WesterosTourneys` | 1.0.1 | MCM; optional AI Influence |
 | Westeros Trades | `src/WesterosTrades` | 1.0.2 | MCM; optional AI Influence |
 
 `modules/<Mod>/` is each mod's module folder minus the DLL: `SubModule.xml`, Westeros Kings'
 `ModuleData` (item modifiers, and Banner Kings lifestyles under `ModuleData/BKData`, the only
-place Banner Kings looks), and Westeros Trades' `traders.txt` and README. `settings/` holds my
+place Banner Kings looks), and Westeros Trades' `traders.txt` and README. `ModuleData/lore_characters.txt` gives AI Influence the personalities of canon lords and ladies
+(see below). `settings/` holds my
 settings files, kept out of the package. `docs/AIInfluence` is the AI Influence submod API
 reference.
 
@@ -21,6 +22,16 @@ and Westeros Trades; each project keeps its own copy.
 
 > The C# here was recovered by decompiling the released DLLs, so it has no original comments
 > and some names and constructs read like generated code.
+
+## Lore characters (AI Influence)
+
+Westeros Kings writes each canon character's AI Influence character description from
+`modules/WesterosKings/ModuleData/lore_characters.txt` when a save loads. A description written
+in AI Influence's Content Editor (or by another mod) is never overwritten. Every lord and lady
+also gets a note on their standing, rebuilt daily: house, title, holdings, liege, wars,
+captivity and close family. Both can be switched off in MCM under "8b. AI Influence".
+
+To add or change a character, edit the file: a line `== Name / Other name ==`, then the text.
 
 ## Installing
 

@@ -40,6 +40,7 @@ public class WkBehavior : CampaignBehaviorBase
 		Systems.Add(new Errands());
 		Systems.Add(new Body());
 		Systems.Add(new Column());
+		Systems.Add(new Lore());
 	}
 
 	public static T Get<T>() where T : WkSystem

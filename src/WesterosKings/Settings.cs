@@ -450,6 +450,10 @@ public class Settings
 
 	public string NotKnightHeroIds = string.Empty;
 
+	public bool LoreDescriptions = true;
+
+	public bool LoreStanding = true;
+
 	public int SettingsVersion = 10;
 
 	public int DreamEveryHours = 60;

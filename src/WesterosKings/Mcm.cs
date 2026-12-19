@@ -43,7 +43,7 @@ internal static class Mcm
 
 	private const string G7 = "7. Pacing & general";
 
-	private static readonly P[] Spec = new P[207]
+	private static readonly P[] Spec = new P[]
 	{
 		B("1. Squire & knighthood", "WesterosCreation", "Westeros character creation", "Birth, your house's lord, childhood, adolescence, coming of age, a deed of note, where your story begins. Off = Realm of Thrones' own pages."),
 		B("1. Squire & knighthood", "WesterosBkStarts", "Banner Kings starts for Westeros", "Its start screen becomes the one place you choose where your story begins: Squire on the Road, Landed Knight, Sellsword of the Free Cities... Off = Banner Kings' own starts and Westeros Kings' creation page."),
@@ -250,6 +250,8 @@ internal static class Mcm
 		N("8o. The road in 3D", "RoadSceneEveryHours", "Ask every N hours on the road", 0f, 72f, "0 = never ask."),
 		B("8b. AI Influence", "SyncToAIInfluence", "Share your story with AI Influence", string.Empty),
 		B("8b. AI Influence", "RoadMemoriesToAIInfluence", "Road memories", "Characters who travelled with you remember it."),
+		B("8b. AI Influence", "LoreDescriptions", "Canon characters' personalities", "Writes each canon lord and lady's AI Influence character description from ModuleData/lore_characters.txt. Never overwrites one written in the Content Editor."),
+		B("8b. AI Influence", "LoreStanding", "Lords and ladies know their standing", "Tells every lord and lady their house, holdings, liege, wars and family, rebuilt daily, so they decide in character."),
 		N("8b. AI Influence", "RoadMemoriesKept", "Road memories kept", 5f, 200f, string.Empty),
 		N("8b. AI Influence", "RoadMemoriesPerPerson", "Road memories shown to each character", 1f, 20f, string.Empty)
 	};

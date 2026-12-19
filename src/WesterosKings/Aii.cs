@@ -211,7 +211,13 @@ internal static class Aii
 		{
 			try
 			{
-				return (p != null) ? Notes.Get(p.Id) : null;
+				if (p == null)
+				{
+					return null;
+				}
+				string text = Notes.Get(p.Id);
+				string text2 = Lore.Standing(p.Id);
+				return (text == null) ? text2 : ((text2 == null) ? text : (text + "\n" + text2));
 			}
 			catch
 			{
