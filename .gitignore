@@ -3,3 +3,4 @@ obj/
 refs/*.dll
 *.user
 .vs/
+dist/

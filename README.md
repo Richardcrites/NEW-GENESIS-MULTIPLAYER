@@ -10,15 +10,25 @@ Source for my Mount & Blade II: Bannerlord mods, built for **Bannerlord 1.5.7** 
 | Westeros Tourneys | `src/WesterosTourneys` | 1.0.1 | MCM; optional AI Influence |
 | Westeros Trades | `src/WesterosTrades` | 1.0.2 | MCM; optional AI Influence |
 
-`modules/<Mod>/` holds the files each mod ships in its module folder: settings JSON,
-Westeros Kings' `ModuleData` XML (Banner Kings lifestyles, item modifiers), and Westeros
-Trades' `traders.txt` and README. `docs/AIInfluence` is the AI Influence submod API reference.
+`modules/<Mod>/` is each mod's module folder minus the DLL: `SubModule.xml`, Westeros Kings'
+`ModuleData` (item modifiers, and Banner Kings lifestyles under `ModuleData/BKData`, the only
+place Banner Kings looks), and Westeros Trades' `traders.txt` and README. `settings/` holds my
+settings files, kept out of the package. `docs/AIInfluence` is the AI Influence submod API
+reference.
 
 `DeedMend` (the fixer for badly formed AI Influence actions) is the same code in Westeros Kings
 and Westeros Trades; each project keeps its own copy.
 
 > The C# here was recovered by decompiling the released DLLs, so it has no original comments
 > and some names and constructs read like generated code.
+
+## Installing
+
+`scripts/package.sh` builds every mod and writes `dist/WesterosMods-<date>.zip`, holding
+`Modules/<Mod>/...` for all four. Unzip it into the Bannerlord folder. Settings files are not
+in the package, so an install over existing folders keeps your settings; a fresh install
+writes defaults. When you bump a mod's `<Version>` in its `.csproj`, bump `SubModule.xml` too:
+the script refuses to package a mismatch.
 
 ## Building
 
