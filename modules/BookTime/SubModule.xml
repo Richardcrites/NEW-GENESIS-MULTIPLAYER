@@ -2,7 +2,7 @@
 <Module>
   <Name value="Book Time" />
   <Id value="BookTime" />
-  <Version value="v2.1.1" />
+  <Version value="v2.1.2" />
   <SingleplayerModule value="true" />
   <MultiplayerModule value="false" />
   <DefaultModule value="false" />

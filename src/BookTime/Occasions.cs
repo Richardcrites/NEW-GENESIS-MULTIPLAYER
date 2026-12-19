@@ -267,7 +267,7 @@ public static class Occasions
 				occasion.Reason = reason;
 				occasion.Tier = tier;
 				occasion.Start = num;
-				occasion.End = num + (double)((!(kind == "tourney")) ? 0f : Cfg.S.TourneyDays);
+				occasion.End = num + (double)((!(kind == "tourney")) ? 1f : Cfg.S.TourneyDays);
 				Occasion item = occasion;
 				All.Add(item);
 				string text = CampaignTime.Days((float)num).ToString();
@@ -477,6 +477,10 @@ public static class Occasions
 				{
 					Send(o2, settlement2);
 				}
+				if (o2.Kind == "feast" && !o2.Started)
+				{
+					SendHost(o2, settlement2, hero);
+				}
 				if (!o2.Started && Now >= o2.Start)
 				{
 					Begin(o2, settlement2, hero);
@@ -534,6 +538,65 @@ public static class Occasions
 			catch
 			{
 			}
+		}
+	}
+
+	private static void SendHost(Occasion o, Settlement s, Hero host)
+	{
+		try
+		{
+			if (!Cfg.S.HostToFeasts || host == null)
+			{
+				return;
+			}
+			MobileParty p = NightCamp.HostParty();
+			if (p == null || !p.IsActive || p == MobileParty.MainParty || p.LeaderHero == null || o.Lords.Contains(p.StringId) || Riding(p.StringId))
+			{
+				return;
+			}
+			if (p.LeaderHero == host && p.CurrentSettlement == s)
+			{
+				return;
+			}
+			if (p.Army != null || p.MapEvent != null || p.SiegeEvent != null || p.BesiegedSettlement != null || p.IsCurrentlyAtSea)
+			{
+				return;
+			}
+			IFaction hf = host.MapFaction;
+			if (hf != null && p.MapFaction != null && p.MapFaction != hf && p.MapFaction.IsAtWarWith(hf))
+			{
+				return;
+			}
+			if (!Near(s, host))
+			{
+				return;
+			}
+			double left = o.Start - Now;
+			float days = (p.CurrentSettlement == s) ? 0f : RideDays(p.GetPosition2D, s, p.SpeedExplained.ResultNumber, you: false);
+			if ((double)days < left - 1.0)
+			{
+				return;
+			}
+			if ((double)days > left + 1.0)
+			{
+				Cfg.Log(string.Concat("Feast at ", s.Name, ": ", p.LeaderHero.Name, " is too far to make it (", days.ToString("0.0"), " days, ", left.ToString("0.0"), " left)."));
+				return;
+			}
+			if (p.CurrentSettlement != s)
+			{
+				p.SetMoveGoToSettlement(s, MobileParty.NavigationType.Default, isTargetingThePort: false);
+			}
+			p.Ai.SetDoNotMakeNewDecisions(doNotMakeNewDecisions: true);
+			o.Lords.Add(p.StringId);
+			Cfg.Log(string.Concat("Feast: ", p.LeaderHero.Name, " (the lord you ride with) sets out for ", s.Name, " (", days.ToString("0.0"), " days, ", left.ToString("0.0"), " left)."));
+			if (Cfg.S.Announce)
+			{
+				Cfg.Say(string.Concat(p.LeaderHero.Name, " sets out for ", host.Name, "'s feast at ", s.Name, ", and you ride with him."));
+			}
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("feast host: " + ex.Message);
 		}
 	}
 
@@ -604,7 +667,6 @@ public static class Occasions
 				return;
 			}
 		}
-		o.Ended = true;
 		try
 		{
 			if (CommandLineFunctionality.HasFunctionForCommand("convivium.start_feast"))
@@ -632,6 +694,11 @@ public static class Occasions
 	{
 		o.Ended = true;
 		ReleaseAll(o);
+		if (o.Kind != "tourney")
+		{
+			Cfg.Log(string.Concat("Feast at ", s.Name, " is over; its guests ride on."));
+			return;
+		}
 		try
 		{
 			Town town = s.Town;

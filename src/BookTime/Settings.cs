@@ -44,6 +44,8 @@ public class Settings
 
 	public bool OccasionFeasts = true;
 
+	public bool HostToFeasts = true;
+
 	public float FeastLeadDays = 7f;
 
 	public bool Announce = true;
