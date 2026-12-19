@@ -227,6 +227,89 @@ internal static class SceneCast
 		}
 	}
 
+	// True if the agent's current action set has an animation clip for this action. Playing an
+	// action the set lacks does not fail: the engine plays some other clip instead (for an
+	// unarmed agent that is often a punch).
+	public static bool Has(Agent a, string action)
+	{
+		try
+		{
+			ActionIndexCache actionIndexCache = ActionIndexCache.Create(action);
+			return a != null && a.ActionSet.IsValid && MBActionSet.CheckActionAnimationClipExists(a.ActionSet, in actionIndexCache);
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	private static readonly Dictionary<string, string> _setForAction = new Dictionary<string, string>();
+
+	// Find a human action set, on the agent's skeleton and preferably for its gender, that has a
+	// clip for this action. Null if no set has it.
+	public static string FindSet(Agent a, string action)
+	{
+		string key = action + (a.IsFemale ? "|f" : "|m");
+		if (_setForAction.TryGetValue(key, out var value))
+		{
+			return value;
+		}
+		string text = null;
+		try
+		{
+			ActionIndexCache actionIndexCache = ActionIndexCache.Create(action);
+			string skeleton = (a.ActionSet.IsValid ? a.ActionSet.GetSkeletonName() : null);
+			string fallback = null;
+			int numberOfActionSets = MBActionSet.GetNumberOfActionSets();
+			for (int i = 0; i < numberOfActionSets; i++)
+			{
+				MBActionSet actionSetWithIndex = MBActionSet.GetActionSetWithIndex(i);
+				if (!actionSetWithIndex.IsValid)
+				{
+					continue;
+				}
+				string name = actionSetWithIndex.GetName();
+				if (name == null || !name.StartsWith("as_human") || (skeleton != null && actionSetWithIndex.GetSkeletonName() != skeleton) || !MBActionSet.CheckActionAnimationClipExists(actionSetWithIndex, in actionIndexCache))
+				{
+					continue;
+				}
+				if (name.Contains("female") == a.IsFemale)
+				{
+					text = name;
+					break;
+				}
+				fallback = fallback ?? name;
+			}
+			text = text ?? fallback;
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("find action set for " + action + ": " + ex.Message);
+		}
+		_setForAction[key] = text;
+		return text;
+	}
+
+	public static bool ApplySet(Agent a, string name)
+	{
+		try
+		{
+			MBActionSet actionSet = MBActionSet.GetActionSet(name);
+			if (!actionSet.IsValid)
+			{
+				return false;
+			}
+			AnimationSystemData animationSystemData = a.Monster.FillAnimationSystemData(actionSet, a.Character.GetStepSize(), hasClippingPlane: false);
+			a.SetActionSet(ref animationSystemData);
+			return true;
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("action set " + name + ": " + ex.Message);
+			return false;
+		}
+	}
+
 	public static string SetFor(string action)
 	{
 		return (action == null || !action.StartsWith("act_dungeon_prisoner_")) ? null : "as_human_hideout_bandit";

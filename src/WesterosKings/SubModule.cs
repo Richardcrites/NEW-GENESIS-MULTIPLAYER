@@ -8,7 +8,7 @@ namespace WesterosKings;
 
 public class SubModule : MBSubModuleBase
 {
-	public const string Version = "2.10.2";
+	public const string Version = "2.10.3";
 
 	private static bool _installed;
 
@@ -16,7 +16,7 @@ public class SubModule : MBSubModuleBase
 	{
 		base.OnSubModuleLoad();
 		Cfg.Load();
-		Cfg.Log("Westeros Kings 2.10.2 loaded.");
+		Cfg.Log("Westeros Kings " + Version + " loaded.");
 	}
 
 	protected override void OnBeforeInitialModuleScreenSetAsRoot()

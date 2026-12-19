@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Collections.Generic;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
@@ -35,6 +37,12 @@ public class StudyLogic : MissionLogic
 
 	private AgentFlag _flags;
 
+	// The reading pose actually in use this session, or null if none could be played.
+	private string _usePose;
+
+	// True if the player's action set was switched to get the pose, and must be restored.
+	private bool _setSwapped;
+
 	private static ActionIndexCache _pose;
 
 	private static string _poseFor;
@@ -48,13 +56,16 @@ public class StudyLogic : MissionLogic
 		}
 	}
 
+	private static string PoseInUse;
+
 	private static ActionIndexCache BookPose
 	{
 		get
 		{
-			if (_poseFor != PoseName)
+			string text = PoseInUse ?? PoseName;
+			if (_poseFor != text)
 			{
-				_poseFor = PoseName;
+				_poseFor = text;
 				_pose = ActionIndexCache.Create(_poseFor);
 			}
 			return _pose;
@@ -133,9 +144,9 @@ public class StudyLogic : MissionLogic
 				if ((_anim += dt) > 2.5f)
 				{
 					_anim = 0f;
-					if (_me.MovementVelocity.LengthSquared < 0.05f && _me.GetCurrentAction(0) != BookPose)
+					if (_usePose != null && _me.MovementVelocity.LengthSquared < 0.05f && _me.GetCurrentAction(0) != BookPose)
 					{
-						SceneCast.Act(_me, PoseName);
+						SceneCast.Act(_me, _usePose);
 					}
 					if (_k != null && !Talking())
 					{
@@ -197,8 +208,12 @@ public class StudyLogic : MissionLogic
 				Cfg.Log("study book: " + ex2.Message);
 			}
 		}
-		SceneCast.Act(_me, PoseName);
-		Cfg.Log("Study pose: " + PoseName + ", book " + text + ".");
+		_usePose = PickPose();
+		if (_usePose != null)
+		{
+			SceneCast.Act(_me, _usePose);
+		}
+		Cfg.Log("Study pose: " + (_usePose ?? "none") + ", book " + text + ".");
 		if (_k != null)
 		{
 			try
@@ -219,6 +234,49 @@ public class StudyLogic : MissionLogic
 		}
 		SceneCast.Say(string.Concat(_knight.Name, " opens the book before you. \"", Opening(_subject), "\""), _knight);
 		Cfg.Log("Study begun: " + _subject + ((_k != null) ? string.Empty : " (he couldn't be brought into the scene)") + ".");
+	}
+
+	// The configured pose first, then the two known reading poses. Use one the player's current
+	// action set can play; failing that, switch to an action set that has one. Never play an
+	// action the set lacks: the engine substitutes another clip, typically a punch.
+	private string PickPose()
+	{
+		List<string> list = new List<string> { PoseName, "act_reader", "act_childhood_book" }.Distinct().ToList();
+		string text = null;
+		try
+		{
+			text = (_me.ActionSet.IsValid ? _me.ActionSet.GetName() : "?");
+		}
+		catch
+		{
+		}
+		foreach (string item in list)
+		{
+			if (SceneCast.Has(_me, item))
+			{
+				PoseInUse = item;
+				return item;
+			}
+		}
+		foreach (string item2 in list)
+		{
+			string text2 = SceneCast.FindSet(_me, item2);
+			if (text2 != null && SceneCast.ApplySet(_me, text2) && SceneCast.Has(_me, item2))
+			{
+				_setSwapped = true;
+				PoseInUse = item2;
+				Cfg.Log("Study pose " + item2 + " isn't in " + text + "; using action set " + text2 + ".");
+				return item2;
+			}
+		}
+		if (_setSwapped)
+		{
+			SceneCast.OwnSet(_me);
+			_setSwapped = false;
+		}
+		PoseInUse = null;
+		Cfg.Log("Study: no action set has " + string.Join(", ", list) + " - standing instead of reading.");
+		return null;
 	}
 
 	private static string Opening(string s)
@@ -281,6 +339,11 @@ public class StudyLogic : MissionLogic
 		{
 			if (_me != null && _me.IsActive())
 			{
+				if (_setSwapped)
+				{
+					SceneCast.OwnSet(_me);
+					_setSwapped = false;
+				}
 				SceneCast.Act(_me, "act_none");
 			}
 		}
