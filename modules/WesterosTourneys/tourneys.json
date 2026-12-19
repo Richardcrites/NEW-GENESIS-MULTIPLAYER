@@ -1,0 +1,14 @@
+{
+  "SettingsVersion":1,
+  "Jousters":8,
+  "Passes":3,
+  "Barrier":true,
+  "MeleeSize":12,
+  "YieldAt":0.3,
+  "JoustPurse":1000,
+  "MeleePurse":500,
+  "JoustRenown":15,
+  "MeleeRenown":10,
+  "Mystery":true,
+  "AiNotes":true
+}

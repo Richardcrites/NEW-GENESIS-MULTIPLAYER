@@ -1,0 +1,12 @@
+{
+  "SettingsVersion":1,
+  "Shops":true,
+  "Street":true,
+  "TradeKey":"Y",
+  "NearDistance":3,
+  "Hints":true,
+  "RestockDays":7,
+  "StockScale":1,
+  "PurseScale":1,
+  "AiNotes":true
+}

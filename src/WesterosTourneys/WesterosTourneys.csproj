@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>WesterosTourneys</AssemblyName>
+    <RootNamespace>Tourneys</RootNamespace>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="AIInfluence.Modding" HintPath="$(RefsDir)AIInfluence.Modding.dll" Private="false" />
+  </ItemGroup>
+</Project>

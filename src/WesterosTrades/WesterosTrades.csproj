@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>WesterosTrades</AssemblyName>
+    <RootNamespace>WesterosTrades</RootNamespace>
+    <Version>1.0.2</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="AIInfluence.Modding" HintPath="$(RefsDir)AIInfluence.Modding.dll" Private="false" />
+  </ItemGroup>
+</Project>
