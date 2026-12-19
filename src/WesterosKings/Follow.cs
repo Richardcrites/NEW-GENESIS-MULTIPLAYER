@@ -1,0 +1,546 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.Encounters;
+using TaleWorlds.CampaignSystem.MapEvents;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Roster;
+using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.Localization;
+using TaleWorlds.MountAndBlade;
+
+namespace WesterosKings;
+
+public class Follow : WkSystem
+{
+	public FollowState St = new FollowState();
+
+	private volatile string _snapId = string.Empty;
+
+	private AiBehavior? _ordered;
+
+	private MobileParty _orderedParty;
+
+	private Settlement _orderedSettlement;
+
+	private float _t;
+
+	private readonly HashSet<MapEvent> _asked = new HashSet<MapEvent>();
+
+	public override string Name => "follow";
+
+	public static Follow I => WkBehavior.Get<Follow>();
+
+	public Hero Knight => (!St.Riding) ? null : W.H(St.KnightId);
+
+	public bool Riding => St.Riding && Knight != null;
+
+	public bool Away => St.Away;
+
+	public bool WithHim => Riding && !St.Away;
+
+	public MobileParty KParty => PartyOf(Knight);
+
+	public override object SaveState()
+	{
+		return St;
+	}
+
+	public override void LoadState(string json)
+	{
+		St = WkSystem.FromJson<FollowState>(json);
+		_ordered = null;
+	}
+
+	public bool IsFollowing(Hero h)
+	{
+		return h != null && WithHim && St.KnightId == h.StringId;
+	}
+
+	private static MobileParty PartyOf(Hero k)
+	{
+		MobileParty mobileParty = k?.PartyBelongedTo;
+		return (mobileParty == null || !mobileParty.IsActive || mobileParty.LeaderHero != k) ? null : mobileParty;
+	}
+
+	public bool IsFollowingSafe(string id)
+	{
+		return id != null && id == _snapId;
+	}
+
+	public string Refusal(Hero k)
+	{
+		if (k == null)
+		{
+			return "No one to ride with.";
+		}
+		if (RotRead.Enlisted)
+		{
+			return "You serve in Realm of Thrones' enlistment with " + ((RotRead.EnlistedWith == null) ? "someone" : RotRead.EnlistedWith.Name.ToString()) + " - leave it first.";
+		}
+		if (Riding && St.KnightId == k.StringId)
+		{
+			return string.Concat("You already ride with ", k.Name, ".");
+		}
+		if (W.AtWar(Clan.PlayerClan.MapFaction, k.MapFaction))
+		{
+			return "Your house is at war with his realm.";
+		}
+		if (Clan.PlayerClan.Kingdom != null && Clan.PlayerClan.Kingdom != k.MapFaction)
+		{
+			return "Your house is sworn to another realm.";
+		}
+		if (PartyOf(k) == null)
+		{
+			return string.Concat(k.Name, " has no company in the field right now. Find him when he rides out.");
+		}
+		if (k.PartyBelongedTo == MobileParty.MainParty)
+		{
+			return string.Concat(k.Name, " already rides in your party.");
+		}
+		return null;
+	}
+
+	public void Ask(Hero k)
+	{
+		string text = Refusal(k);
+		if (text != null)
+		{
+			Cfg.Say(text);
+			return;
+		}
+		int num = (from e in MobileParty.MainParty.MemberRoster.GetTroopRoster()
+			where e.Character != null && !e.Character.IsHero
+			select e).Sum((TroopRosterElement e) => e.Number);
+		if (Cfg.S.FollowMaxRetinue > 0 && num > Cfg.S.FollowMaxRetinue)
+		{
+			Ui.ChooseNow("Ride with " + k.Name, "A squire rides in his knight's company. You have " + num + " men behind you - more than a squire's retinue.", new Pick[3]
+			{
+				new Pick("Send them to serve in his company", delegate
+				{
+					GiveMen(k, Cfg.S.FollowMaxRetinue);
+					Start(k);
+				}, "They swell his ranks; keep up to " + Cfg.S.FollowMaxRetinue + " of your best."),
+				new Pick("Keep them - they ride behind me", delegate
+				{
+					Start(k);
+				}, "He leads; your men follow you."),
+				new Pick("Not now", null)
+			});
+		}
+		else
+		{
+			Start(k);
+		}
+	}
+
+	private void GiveMen(Hero k, int keep)
+	{
+		MobileParty mobileParty = PartyOf(k);
+		if (mobileParty == null)
+		{
+			return;
+		}
+		TroopRoster memberRoster = MobileParty.MainParty.MemberRoster;
+		int num = 0;
+		List<TroopRosterElement> list = (from e in memberRoster.GetTroopRoster()
+			where e.Character != null && !e.Character.IsHero
+			orderby e.Character.Tier
+			select e).ToList();
+		int num2 = list.Sum((TroopRosterElement e) => e.Number);
+		int num3 = Math.Max(0, num2 - keep);
+		foreach (TroopRosterElement item in list)
+		{
+			if (num3 <= 0)
+			{
+				break;
+			}
+			int num4 = Math.Min(num3, item.Number);
+			int num5 = Math.Min(num4, item.WoundedNumber);
+			memberRoster.AddToCounts(item.Character, -num4, insertAtFront: false, -num5);
+			mobileParty.MemberRoster.AddToCounts(item.Character, num4, insertAtFront: false, num5);
+			num3 -= num4;
+			num += num4;
+		}
+		if (num > 0)
+		{
+			Cfg.Say(string.Concat(num, " of your men now serve in ", k.Name, "'s company."));
+			ChangeRelationAction.ApplyPlayerRelation(k, Math.Min(5, num / 10 + 1));
+		}
+	}
+
+	public void Start(Hero k)
+	{
+		St.Riding = true;
+		St.KnightId = k.StringId;
+		St.Since = W.Hours;
+		St.Away = false;
+		St.AwaySince = -1.0;
+		St.Noticed = false;
+		_ordered = null;
+		_snapId = k.StringId;
+		Cfg.Log(string.Concat("Riding with ", k.Name, "."));
+		Ui.Quick(string.Concat("You ride in ", k.Name, "'s company. Ride where he rides; when he fights, you'll be called to his side."), k);
+		Aii.Note(k, string.Concat(Hero.MainHero.Name, " rides in your company now, at your side."));
+		try
+		{
+			World.Remember(string.Concat(Hero.MainHero.Name, " began to ride in ", k.Name, "'s company near ", W.NearName(k.PartyBelongedTo ?? MobileParty.MainParty), "."), new Hero[1] { k });
+		}
+		catch
+		{
+		}
+		WkBehavior.RefreshNotes();
+		KnightMind.I.OnSquireJoined(k);
+	}
+
+	public void Stop(string why)
+	{
+		if (St.Riding)
+		{
+			Hero hero = W.H(St.KnightId);
+			St.Riding = false;
+			St.Away = false;
+			_ordered = null;
+			_snapId = string.Empty;
+			if (why != null)
+			{
+				Ui.TellNow("Your own road", why);
+			}
+			Cfg.Log("Stopped riding with " + ((hero == null) ? "?" : hero.Name.ToString()) + ((why == null) ? string.Empty : (": " + why)));
+			if (hero != null)
+			{
+				KnightMind.I.OnSquireLeft(hero);
+			}
+			WkBehavior.RefreshNotes();
+		}
+	}
+
+	private void GoAway(string why)
+	{
+		if (!St.Away)
+		{
+			St.Away = true;
+			St.AwaySince = W.Hours;
+			St.Noticed = false;
+			_ordered = null;
+			Ui.Quick(why ?? string.Concat("You ride off on your own. Ride up to ", Knight.Name, " again to fall back in."));
+		}
+	}
+
+	private void Rejoin()
+	{
+		St.Away = false;
+		St.AwaySince = -1.0;
+		_ordered = null;
+		Ui.Quick(string.Concat("You fall in behind ", Knight.Name, " again."), Knight);
+	}
+
+	private static bool Busy()
+	{
+		if (Mission.Current != null || MobileParty.MainParty == null || MobileParty.MainParty.MapEvent != null)
+		{
+			return true;
+		}
+		if (PlayerEncounter.Current != null)
+		{
+			return true;
+		}
+		return Campaign.Current.ConversationManager?.IsConversationInProgress ?? false;
+	}
+
+	public override void Tick(float dt)
+	{
+		if (!St.Riding || (_t += dt) < 0.25f)
+		{
+			return;
+		}
+		_t = 0f;
+		Hero knight = Knight;
+		if (knight == null)
+		{
+			return;
+		}
+		MobileParty mobileParty = PartyOf(knight);
+		MobileParty mainParty = MobileParty.MainParty;
+		if (mobileParty == null)
+		{
+			return;
+		}
+		if (St.Away && mainParty.CurrentSettlement != null && mobileParty.CurrentSettlement == mainParty.CurrentSettlement)
+		{
+			Rejoin();
+		}
+		else
+		{
+			if (Busy() || mainParty.CurrentSettlement != null)
+			{
+				return;
+			}
+			if (St.Away)
+			{
+				if (mobileParty.CurrentSettlement == null && W.Dist(mainParty, mobileParty) <= Cfg.S.FollowCatchUpDistance)
+				{
+					Rejoin();
+				}
+				return;
+			}
+			AiBehavior? ordered = _ordered;
+			if (ordered.HasValue && !SameOrder(mainParty))
+			{
+				GoAway(null);
+				return;
+			}
+			Settlement currentSettlement = mobileParty.CurrentSettlement;
+			if (currentSettlement != null && Cfg.S.FollowEnterSettlements)
+			{
+				AiBehavior? ordered2 = _ordered;
+				if (ordered2.GetValueOrDefault() != AiBehavior.GoToSettlement || !ordered2.HasValue || _orderedSettlement != currentSettlement)
+				{
+					mainParty.SetMoveGoToSettlement(currentSettlement, MobileParty.NavigationType.Default, isTargetingThePort: false);
+					_ordered = AiBehavior.GoToSettlement;
+					_orderedSettlement = currentSettlement;
+					_orderedParty = null;
+				}
+			}
+			else
+			{
+				AiBehavior? ordered3 = _ordered;
+				if (ordered3.GetValueOrDefault() != AiBehavior.EscortParty || !ordered3.HasValue || _orderedParty != mobileParty || mainParty.DefaultBehavior != AiBehavior.EscortParty)
+				{
+					mainParty.SetMoveEscortParty(mobileParty, MobileParty.NavigationType.Default, isTargetingPort: false);
+					_ordered = AiBehavior.EscortParty;
+					_orderedParty = mobileParty;
+					_orderedSettlement = null;
+				}
+			}
+		}
+	}
+
+	private bool SameOrder(MobileParty me)
+	{
+		if (_ordered == AiBehavior.EscortParty)
+		{
+			return me.DefaultBehavior == AiBehavior.EscortParty && me.TargetParty == _orderedParty;
+		}
+		if (_ordered == AiBehavior.GoToSettlement)
+		{
+			return me.TargetSettlement == _orderedSettlement && (me.DefaultBehavior == AiBehavior.GoToSettlement || me.DefaultBehavior == AiBehavior.Hold);
+		}
+		return true;
+	}
+
+	public override void Register()
+	{
+		CampaignEvents.MapEventStarted.AddNonSerializedListener(this, delegate(MapEvent ev, PartyBase att, PartyBase def)
+		{
+			try
+			{
+				OnFight(ev);
+			}
+			catch (Exception ex2)
+			{
+				Cfg.Log("follow fight: " + ex2.Message);
+			}
+		});
+		CampaignEvents.OnSettlementLeftEvent.AddNonSerializedListener(this, delegate(MobileParty p, Settlement s)
+		{
+			try
+			{
+				OnLeft(p, s);
+			}
+			catch (Exception ex)
+			{
+				Cfg.Log("follow left: " + ex.Message);
+			}
+		});
+		CampaignEvents.HeroPrisonerTaken.AddNonSerializedListener(this, delegate(PartyBase by, Hero h)
+		{
+			if (St.Riding && h != null && h.StringId == St.KnightId)
+			{
+				Stop(string.Concat(h.Name, " has been taken prisoner. Your service on the road is ended - for now. (You are still his squire.)"));
+			}
+		});
+		CampaignEvents.HeroKilledEvent.AddNonSerializedListener(this, delegate(Hero h, Hero killer, KillCharacterAction.KillCharacterActionDetail d, bool show)
+		{
+			if (St.Riding && h != null && h.StringId == St.KnightId)
+			{
+				Stop(string.Concat(h.Name, " is dead. You ride alone now, and must find another knight to serve."));
+			}
+		});
+	}
+
+	private void OnFight(MapEvent ev)
+	{
+		if (!WithHim || !Cfg.S.FollowJoinBattles || ev == null)
+		{
+			return;
+		}
+		MobileParty kp = KParty;
+		if (kp != null && kp.MapEvent == ev && MobileParty.MainParty.MapEvent == null && !_asked.Contains(ev) && !(W.Dist(MobileParty.MainParty, kp) > Cfg.S.FollowJoinDistance))
+		{
+			_asked.Add(ev);
+			Hero i = Knight;
+			MapEventSide mapEventSide = ((!ev.AttackerSide.Parties.Any((MapEventParty p) => p.Party == kp.Party)) ? ev.AttackerSide : ev.DefenderSide);
+			string foe = ((mapEventSide.LeaderParty == null) ? "the enemy" : mapEventSide.LeaderParty.Name.ToString());
+			bool isRaid = ev.IsRaid;
+			bool flag = ev.IsSiegeAssault || ev.IsSiegeOutside || ev.IsSallyOut;
+			Ui.ChooseNow(string.Concat(i.Name, " is fighting"), (isRaid ? string.Concat(i.Name, "'s company is raiding.") : ((!flag) ? string.Concat(i.Name, "'s company has met ", foe, " in the field.") : string.Concat(i.Name, "'s company is in the assault."))) + "\n\nA squire's place is at his knight's side.", new Pick[2]
+			{
+				new Pick("Ride to his side", delegate
+				{
+					JoinFight(ev);
+				}, "The game's own battle menu: you join on his side."),
+				new Pick("Hold back", delegate
+				{
+					ChangeRelationAction.ApplyPlayerRelation(i, -2, affectRelatives: false, showQuickNotification: false);
+					Aii.Note(i, string.Concat("Your squire ", Hero.MainHero.Name, " held back when you fought ", foe, "."));
+				}, "He will remember it.")
+			});
+		}
+	}
+
+	private void JoinFight(MapEvent ev)
+	{
+		MobileParty kParty = KParty;
+		if (kParty == null || kParty.MapEvent == null)
+		{
+			Cfg.Say("The fight is over.");
+			return;
+		}
+		try
+		{
+			if (kParty.BesiegerCamp != null && kParty.SiegeEvent != null && kParty.SiegeEvent.BesiegedSettlement != null)
+			{
+				EncounterManager.StartSettlementEncounter(MobileParty.MainParty, kParty.SiegeEvent.BesiegedSettlement);
+			}
+			else
+			{
+				EncounterManager.StartPartyEncounter(PartyBase.MainParty, kParty.Party);
+			}
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("join fight: " + ex);
+			Cfg.Say("Couldn't reach the fight - ride to him on the map.");
+		}
+	}
+
+	private void OnLeft(MobileParty p, Settlement s)
+	{
+		if (!WithHim || p == null || p != KParty)
+		{
+			return;
+		}
+		MobileParty mainParty = MobileParty.MainParty;
+		if (mainParty.CurrentSettlement == s)
+		{
+			Hero i = Knight;
+			Ui.ChooseNow(string.Concat(i.Name, " rides out"), string.Concat(i.Name, "'s company rides out of ", s.Name, "."), new Pick[2]
+			{
+				new Pick("Ride out with him", delegate
+				{
+					LeaveWith(s);
+				}, string.Concat("You leave ", s.Name, " now.")),
+				new Pick("Stay a while", delegate
+				{
+					GoAway(string.Concat("You stay in ", s.Name, ". Catch ", i.Name, " up on the road - ride up to him to fall back in."));
+				}, "You'll catch him up later.")
+			});
+		}
+	}
+
+	private void LeaveWith(Settlement s)
+	{
+		try
+		{
+			if (Mission.Current != null)
+			{
+				Cfg.Say("Leave the scene first, then ride out.");
+				GoAway(null);
+				return;
+			}
+			if (MobileParty.MainParty.CurrentSettlement == s && PlayerEncounter.Current != null)
+			{
+				PlayerEncounter.LeaveSettlement();
+				PlayerEncounter.Finish();
+			}
+			_ordered = null;
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("ride out: " + ex);
+			GoAway(null);
+		}
+	}
+
+	public override void Hourly()
+	{
+		if (_asked.Count > 20)
+		{
+			_asked.Clear();
+		}
+		if (!St.Riding)
+		{
+			return;
+		}
+		Hero hero = W.H(St.KnightId);
+		if (hero == null || !hero.IsAlive)
+		{
+			Stop("Your knight is gone.");
+			return;
+		}
+		if (RotRead.Enlisted)
+		{
+			Stop(string.Concat("You are in Realm of Thrones' own enlistment now - Westeros Kings stops leading you behind ", hero.Name, "."));
+			return;
+		}
+		if (W.AtWar(Clan.PlayerClan.MapFaction, hero.MapFaction))
+		{
+			Stop(string.Concat("Your house and ", hero.Name, "'s realm are at war. You cannot ride in his company."));
+			return;
+		}
+		if (hero.IsPrisoner)
+		{
+			Stop(string.Concat(hero.Name, " is a prisoner."));
+			return;
+		}
+		if (St.Away)
+		{
+			double num = W.Hours - St.AwaySince;
+			if (!St.Noticed && num > (double)Cfg.S.FollowAwayHours)
+			{
+				St.Noticed = true;
+				ChangeRelationAction.ApplyPlayerRelation(hero, -1, affectRelatives: false, showQuickNotification: false);
+				Aii.Note(hero, string.Concat("Your squire ", Hero.MainHero.Name, " has been away from your company for some days without leave."));
+				Ui.Tell("away", 2, "Without leave", string.Concat(hero.Name, " has noticed you are gone from his company. A squire who wanders is no squire long.\n\n(Ride up to his company to fall back in.)"));
+			}
+			if (num > (double)Cfg.S.FollowLapseHours)
+			{
+				Stop(string.Concat(hero.Name, " no longer looks for you on the road. You are still his squire - find him and ask to ride with him again."));
+			}
+		}
+		_snapId = ((!St.Away) ? St.KnightId : string.Empty);
+	}
+
+	public override IEnumerable<Hero> Subjects()
+	{
+		Hero i = Knight;
+		if (i != null)
+		{
+			yield return i;
+		}
+	}
+
+	public override string Notes(Hero h)
+	{
+		Hero knight = Knight;
+		if (knight == null || h != knight)
+		{
+			return null;
+		}
+		TextObject name = Hero.MainHero.Name;
+		return (!St.Away) ? string.Concat(name, " rides in your company, at your side. You lead; where you ride, ", name, " rides, and when you fight, they fight beside you.") : string.Concat(name, " rides in your company as your squire, but is away from it just now.");
+	}
+}

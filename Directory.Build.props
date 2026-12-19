@@ -1,0 +1,27 @@
+<Project>
+  <!-- Shared settings for every mod in src/. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Decompiled code: keep the build quiet about style warnings. -->
+    <NoWarn>$(NoWarn);CS0162;CS0168;CS0169;CS0219;CS0414;CS0649;CS1998;CS8981</NoWarn>
+    <!-- Game version the reference assemblies come from. -->
+    <GameVersion Condition="'$(GameVersion)' == ''">1.5.7.125802</GameVersion>
+    <!-- Optional: your Bannerlord folder. When set, a build copies the DLL into
+         Modules\$(AssemblyName)\bin\Win64_Shipping_Client. -->
+    <GameFolder Condition="'$(GameFolder)' == ''"></GameFolder>
+    <RefsDir>$(MSBuildThisFileDirectory)refs\</RefsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Bannerlord.ReferenceAssemblies.Core" Version="$(GameVersion)" PrivateAssets="all" IncludeAssets="compile" />
+    <PackageReference Include="Bannerlord.ReferenceAssemblies.Native" Version="$(GameVersion)" PrivateAssets="all" IncludeAssets="compile" />
+    <PackageReference Include="Bannerlord.ReferenceAssemblies.SandBox" Version="$(GameVersion)" PrivateAssets="all" IncludeAssets="compile" />
+    <PackageReference Include="Lib.Harmony" Version="2.3.3" PrivateAssets="all" IncludeAssets="compile" />
+    <PackageReference Include="Bannerlord.MCM" Version="5.10.2" PrivateAssets="all" IncludeAssets="compile" />
+  </ItemGroup>
+</Project>

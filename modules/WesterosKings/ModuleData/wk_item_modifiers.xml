@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ItemModifiers>
+  <ItemModifier id="wk_dawn" name="{=wkDawnName}Dawn" damage="12" speed="6" price_factor="25" quality="legendary" loot_drop_score="0" production_drop_score="0" />
+</ItemModifiers>

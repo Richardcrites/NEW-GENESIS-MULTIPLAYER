@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.AgentOrigins;
+using TaleWorlds.Core;
+using TaleWorlds.Engine;
+using TaleWorlds.Library;
+using TaleWorlds.Localization;
+using TaleWorlds.MountAndBlade;
+
+namespace WesterosKings;
+
+internal static class SceneCast
+{
+	public static Agent Find(Hero h)
+	{
+		Mission current = Mission.Current;
+		if (current == null || h == null)
+		{
+			return null;
+		}
+		return current.Agents.FirstOrDefault((Agent a) => a.IsHuman && a.IsActive() && a.Character == h.CharacterObject);
+	}
+
+	public static Agent Spawn(CharacterObject ch, Vec3 pos, Vec3 face, Equipment eq, bool civilian, Team team = null)
+	{
+		Mission current = Mission.Current;
+		if (current == null || ch == null)
+		{
+			return null;
+		}
+		try
+		{
+			Vec3 position = pos;
+			try
+			{
+				position.z = current.Scene.GetGroundHeightAtPosition(pos);
+			}
+			catch
+			{
+			}
+			Vec2 direction = face.AsVec2;
+			if (direction.LengthSquared < 0.01f)
+			{
+				direction = new Vec2(0f, 1f);
+			}
+			direction.Normalize();
+			Agent mainAgent = current.MainAgent;
+			team = team ?? mainAgent?.Team ?? (from a in current.Agents
+				where a.IsHuman && a.IsActive() && a.Team != null
+				select a.Team).FirstOrDefault();
+			AgentBuildData agentBuildData = new AgentBuildData(ch).TroopOrigin(new SimpleAgentOrigin(ch)).InitialPosition(in position).InitialDirection(in direction)
+				.NoHorses(noHorses: true);
+			if (eq != null)
+			{
+				agentBuildData = agentBuildData.Equipment(eq);
+			}
+			if (civilian)
+			{
+				agentBuildData = agentBuildData.CivilianEquipment(civilianEquipment: true);
+			}
+			if (team != null)
+			{
+				agentBuildData = agentBuildData.Team(team);
+			}
+			return current.SpawnAgent(agentBuildData, false, (Equipment)null, (ItemObject)null);
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log(string.Concat("scene spawn ", ch.Name, ": ", ex.Message));
+			return null;
+		}
+	}
+
+	public static bool ArenaFloor(out Vec3 spot, out Vec3 face)
+	{
+		spot = Vec3.Zero;
+		face = new Vec3(0f, 1f);
+		try
+		{
+			Mission current = Mission.Current;
+			if (current == null || current.Scene == null)
+			{
+				return false;
+			}
+			string text = null;
+			try
+			{
+				text = ((CampaignMission.Current == null || CampaignMission.Current.Location == null) ? null : CampaignMission.Current.Location.StringId);
+			}
+			catch
+			{
+			}
+			if (text != "arena")
+			{
+				return false;
+			}
+			List<Vec3> list = (from e in current.Scene.FindEntitiesWithTag("sp_arena")
+				select e.GlobalPosition).ToList();
+			if (list.Count == 0)
+			{
+				list = (from e in current.Scene.FindEntitiesWithTag("sp_arena_respawn")
+					select e.GlobalPosition).ToList();
+			}
+			if (list.Count == 0)
+			{
+				return false;
+			}
+			Vec3 mid = Vec3.Zero;
+			foreach (Vec3 item in list)
+			{
+				mid += item;
+			}
+			mid *= 1f / (float)list.Count;
+			Vec3 vec = list.OrderBy((Vec3 p) => p.DistanceSquared(mid)).First();
+			Vec3 vec2 = mid - vec;
+			vec2.z = 0f;
+			if (vec2.Length < 0.5f)
+			{
+				vec2 = new Vec3(0f, 1f);
+			}
+			vec2.Normalize();
+			spot = mid - vec2 * 4f;
+			try
+			{
+				spot.z = current.Scene.GetGroundHeightAtPosition(spot);
+			}
+			catch
+			{
+			}
+			face = vec2;
+			return true;
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("arena floor: " + ex.Message);
+			return false;
+		}
+	}
+
+	public static Agent Bring(Hero h, float paces = 3f, bool civilian = false)
+	{
+		Agent agent = Find(h);
+		if (agent != null)
+		{
+			return agent;
+		}
+		Agent agent2 = ((Mission.Current == null) ? null : Mission.Current.MainAgent);
+		if (agent2 == null || h == null)
+		{
+			return null;
+		}
+		Vec3 vec = agent2.LookDirection;
+		vec.z = 0f;
+		if (vec.Length < 0.1f)
+		{
+			vec = new Vec3(0f, 1f);
+		}
+		vec.Normalize();
+		agent = Spawn(h.CharacterObject, agent2.Position + vec * paces, -vec, (!civilian) ? h.BattleEquipment : h.CivilianEquipment, civilian);
+		if (agent != null)
+		{
+			Cfg.Log(string.Concat(h.Name, " brought into the scene."));
+		}
+		return agent;
+	}
+
+	public static void Act(Agent a, string action)
+	{
+		try
+		{
+			if (a != null && a.IsActive())
+			{
+				ActionIndexCache actionIndexCache = ((!(action == "act_none")) ? ActionIndexCache.Create(action) : ActionIndexCache.act_none);
+				a.SetActionChannel(0, in actionIndexCache, ignorePriority: true, (AnimFlags)0uL);
+			}
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("anim " + action + ": " + ex.Message);
+		}
+	}
+
+	public static bool UseSet(Agent a, string code)
+	{
+		try
+		{
+			MBActionSet actionSet = MBActionSet.InvalidActionSet;
+			try
+			{
+				actionSet = MBGlobals.GetActionSetWithSuffix(a.Monster, a.IsFemale, (!code.StartsWith("as_human")) ? ("_" + code) : code.Substring("as_human".Length));
+			}
+			catch
+			{
+			}
+			if (!actionSet.IsValid)
+			{
+				actionSet = MBGlobals.GetActionSet(code);
+			}
+			if (!actionSet.IsValid)
+			{
+				Cfg.Log("no action set " + code);
+				return false;
+			}
+			AnimationSystemData animationSystemData = a.Monster.FillAnimationSystemData(actionSet, a.Character.GetStepSize(), hasClippingPlane: false);
+			a.SetActionSet(ref animationSystemData);
+			return true;
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("action set " + code + ": " + ex.Message);
+			return false;
+		}
+	}
+
+	public static void OwnSet(Agent a)
+	{
+		try
+		{
+			AnimationSystemData animationSystemData = a.Monster.FillAnimationSystemData(a.Character.GetStepSize(), hasClippingPlane: false, a.IsFemale);
+			a.SetActionSet(ref animationSystemData);
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("own action set: " + ex.Message);
+		}
+	}
+
+	public static string SetFor(string action)
+	{
+		return (action == null || !action.StartsWith("act_dungeon_prisoner_")) ? null : "as_human_hideout_bandit";
+	}
+
+	public static void Say(string text, Hero who = null, int ms = 4000)
+	{
+		try
+		{
+			MBInformationManager.AddQuickInformation(new TextObject("{=!}" + text), ms, who?.CharacterObject, null, string.Empty);
+		}
+		catch
+		{
+			Cfg.Say(text);
+		}
+	}
+}

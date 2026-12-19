@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Westeros Kings: Banner Kings lifestyles for Westeros (requires Realm of Thrones). BKData merges rows by id, last module wins.
+     Renamed rows keep BK/ROT mechanics exactly (skills, perks, effects); new rows combine BK perks with their own skills and culture. -->
+<lifestyles requires_module="ROT">
+  <lifestyle id="lifestyle_gladiator" first_skill="Athletics" second_skill="Riding" first_effect="200" second_effect="20">
+    <name>Tourney Knight</name>
+    <description>From the lists at Ashford to the great tourney at Harrenhal, there are knights who live for the tilt and the melee. They follow the tourney circuit from town to town, their names cried by heralds and sung by the crowds, their purses filled with prize money and wagers. A good season can make a hedge knight's fortune; a bad one leaves him selling his armour. They are the darlings of the smallfolk, and lords pay to see them ride.</description>
+    <effects>Combat experience in tournaments increased by {EFFECT1}%
+Trade penalty increased by {EFFECT2}%</effects>
+    <perks>
+      <perk ref="LifestyleGladiatorPromisingAthlete" />
+      <perk ref="LifestyleGladiatorTourDeCalradia" />
+      <perk ref="LifestyleGladiatorCrowdsFavorite" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_mercenary" first_skill="Leadership" second_skill="Roguery" first_effect="20" second_effect="10">
+    <name>Sellsword</name>
+    <description>In the Free Cities and the Disputed Lands, swords are bought and sold like cloth, and loyalty lasts as long as the coin. The great companies - the Golden Company, the Second Sons, the Windblown - carry their own laws and their own pride, and lords of both sides of the Narrow Sea hire them when their own levies fall short. A sellsword's word is good until the contract ends; his reputation is the only thing he cannot afford to lose.</description>
+    <effects>Influence is {EFFECT1}% more profitable as mercenary
+Settlement stability reduced by {EFFECT2}%</effects>
+    <perks>
+      <perk ref="LifestyleMercenaryLocalConnections" />
+      <perk ref="LifestyleMercenaryRansacker" />
+      <perk ref="LifestyleMercenarySellswords" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_caravaneer" first_skill="Trade" second_skill="Scouting" first_effect="10" second_effect="8">
+    <name>Merchant Venturer</name>
+    <description>Cogs out of Oldtown and Lannisport, wagon trains along the kingsroad and the roseroad, galleys bound for Pentos and Volantis: the merchant venturers of Westeros know every toll, every inn and every outlaw band between the Wall and the Summer Sea. They trade in wool and wine, iron and silk, and in the one thing that never loses its worth - news.</description>
+    <effects>Reduced trade penalty by {EFFECT1}%
+Reduced speed during nighttime by {EFFECT2}%</effects>
+    <perks>
+      <perk ref="LifestyleCaravaneerStrider" />
+      <perk ref="LifestyleCaravaneerDealer" />
+      <perk ref="LifestyleCaravaneerOutsideConnections" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_august" first_skill="Leadership" second_skill="Lordship" first_effect="1" second_effect="20">
+    <name>Lord Paramount</name>
+    <description>Above the bannermen and the landed knights stand the great lords - Wardens and Lords Paramount, whose word binds whole kingdoms. To hold that place is to balance the ambitions of a hundred vassal houses, to keep the king's peace and the king's favour, and to be ready, if it ever comes to it, to answer the call of a crown.</description>
+    <effects>1 knight less is counted towards vassal limit
+Trade penalty increased by {EFFECT2}%</effects>
+    <perks>
+      <perk ref="LifestyleAugustCommander" />
+      <perk ref="LifestyleAugustDeFacto" />
+      <perk ref="LifestyleAugustDeJure" />
+      <perk ref="LifestyleAugustKingOfKings" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_siegeEngineer" first_skill="Engineering" second_skill="Tactics" first_effect="30" second_effect="10">
+    <name>Siege Master</name>
+    <description>Storm's End held for a year; Harrenhal burned in a night. The masters of siegecraft know the difference lies in the planning - in mangonels and trebuchets, mines and rams, in starving a castle out or breaking it open. Their labour is muddy and slow, and the songs are never about them, but no realm has been won without them.</description>
+    <effects>Party expenses are {EFFECT1}% cheaper during sieges
+Settlements of different culture have {EFFECT2}% more autonomy</effects>
+    <perks>
+      <perk ref="LifestyleSiegeEngineer" />
+      <perk ref="LifestyleSiegePlanner" />
+      <perk ref="LifestyleSiegeOverseer" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_civilAdministrator" first_skill="Engineering" second_skill="Steward" first_effect="20" second_effect="15">
+    <name>Castellan</name>
+    <description>While lords ride to war, someone must keep the castle: the stores, the walls, the harvests, the levies and the accounts. The best castellans and stewards of Westeros are the reason a lordship survives a hard winter - and the reason a besieged keep still has bread when the enemy's own camp is starving.</description>
+    <effects>Reduced demesne weight of towns by {EFFECT1}%
+Party size reduced by {EFFECT2}%</effects>
+    <perks>
+      <perk ref="LifestyleCivilEngineer" />
+      <perk ref="LifestyleCivilCultivator" />
+      <perk ref="LifestyleCivilManufacturer" />
+      <perk ref="LifestyleCivilOverseer" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_cataphract" first_skill="Polearm" second_skill="Riding" first_effect="12" second_effect="25">
+    <name>Freehold Lancer</name>
+    <description>Born from the martial legacy of Old Valyria, the armoured lancers of the Free Cities are among the most feared horsemen in Essos. Rider and barded steed move as one, a wall of steel thundering across the field, trained to break foot and to withstand the charges of the horselords. Their discipline sets them apart: swift redeployments and feigned retreats, without ever surrendering the awe of their glittering mail.</description>
+    <effects>Increased renown from victories by {EFFECT1}%
+Non-cavalry units need {EFFECT2}% more experience to upgrade</effects>
+    <perks>
+      <perk ref="LifestyleCataphractEquites" />
+      <perk ref="LifestyleCataphractAdaptiveTactics" />
+      <perk ref="LifestyleCataphractKlibanophori" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_hedge_knight" first_skill="OneHanded" second_skill="Riding" first_effect="0" second_effect="0">
+    <name>Hedge Knight</name>
+    <description>A battered shield, a borrowed horse and a sword that has been sharpened too many times: the hedge knights of Westeros sleep under hedges and in hayricks, and sell their swords to whoever will feed them. They follow the tourneys and the wars, live and die by their name, and keep their vows - or not - with no lord to see them do it. Ser Duncan the Tall began this way.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleGladiatorTourDeCalradia" />
+      <perk ref="LifestyleCaravaneerStrider" />
+      <perk ref="LifestyleMercenaryRansacker" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_sworn_sword" first_skill="OneHanded" second_skill="Athletics" first_effect="0" second_effect="0" culture="battania">
+    <name>Sworn Sword</name>
+    <description>There are no knights in the North, but there are men who have knelt before a heart tree and sworn their swords to a lord: his roof and his bread for their steel and their lives. A sworn sword stands in the shieldwall when the banners are called, rides with his lord's hunts and his lord's wars, and holds to his oath as the old gods hold to the godswood.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleRitterOathbound" />
+      <perk ref="LifestyleVaryagShieldBrother" />
+      <perk ref="LifestyleKheshigHonorGuard" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_sworn_shield" first_skill="OneHanded" second_skill="Polearm" first_effect="0" second_effect="0">
+    <name>Sworn Shield</name>
+    <description>Every great lord and lady keeps someone at their shoulder - a knight or a sworn sword whose only duty is to stand between them and harm. Sworn shields go where their charge goes, to council and to feast and to the field, and are trusted with secrets that never leave the room. The Kingsguard are the greatest of them; most serve houses whose names the songs forget.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleRitterOathbound" />
+      <perk ref="LifestyleCourtierCompanion" />
+      <perk ref="LifestyleVaryagShieldBrother" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_courtier" first_skill="Charm" second_skill="Lordship" first_effect="0" second_effect="0">
+    <name>Courtier</name>
+    <description>When you play the game of thrones, you win or you die. The courtiers of the Red Keep, Highgarden and Sunspear play it with smiles and whispers instead of swords - a word in the right ear, a favour remembered, a secret kept until it is worth more spent. They rise to the small council and the king's own table, and few of them die in their beds by accident.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleCourtierAppointee" />
+      <perk ref="LifestyleCourtierCompanion" />
+      <perk ref="LifestyleCourtierRoyalCouncillor" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_citadel" first_skill="Steward" second_skill="Engineering" first_effect="0" second_effect="0">
+    <name>Citadel-Taught</name>
+    <description>Some lords' sons spend a year or two at the Citadel in Oldtown before duty calls them home, and come back with more than a link of copper: they know how fields are drained and granaries kept, how walls are mended and ledgers balanced. Their castles prosper while their neighbours' starve, and every lord wants one at his council.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleCivilCultivator" />
+      <perk ref="LifestyleCivilOverseer" />
+      <perk ref="LifestyleCourtierAppointee" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_ranger" first_skill="Bow" second_skill="Scouting" first_effect="0" second_effect="0" culture="nightswatch">
+    <name>Ranger of the Watch</name>
+    <description>Beyond the Wall, the haunted forest is the enemy and the friend. The rangers of the Night's Watch learn to read its tracks, to move unseen through its pines and to sleep with one eye open, for the free folk are not the only things out there. They are the eyes of the realms of men, and few of them grow old.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleFianRanger" />
+      <perk ref="LifestyleOutlawNightPredator" />
+      <perk ref="LifestyleSjofarandiSeaEyes" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_free_folk" first_skill="Bow" second_skill="Athletics" first_effect="0" second_effect="0" culture="freefolk">
+    <name>Free Folk Raider</name>
+    <description>The free folk kneel to no one. They raid across the Wall for steel and women and anything else worth stealing, climbing the ice or slipping through the gorge, and vanish back into the north before the crows can catch them. They fight as they live - fierce, proud and without banners - and a raider who comes home with a southron sword is a man of note.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleFianHighlander" />
+      <perk ref="LifestyleVaryagDrengr" />
+      <perk ref="LifestyleOutlawPlunderer" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_dornish_spear" first_skill="Polearm" second_skill="Athletics" first_effect="0" second_effect="0" culture="aserai">
+    <name>Spear of Dorne</name>
+    <description>Dorne was never conquered - not by Aegon's dragons, not by Daeron's knights. Its spearmen fought from the Boneway and the Prince's Pass, from the red mountains and the sands, and taught the Seven Kingdoms that a wall of Dornish spears is worth more than a host of knights. Unbowed, unbent, unbroken.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleJomsvikingShieldwall" />
+      <perk ref="LifestyleVaryagShieldBrother" />
+      <perk ref="LifestyleMercenaryRansacker" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_water_dancer" first_skill="OneHanded" second_skill="Athletics" first_effect="0" second_effect="0" culture="empire">
+    <name>Water Dancer</name>
+    <description>In Braavos the bravos fight with slender blades and quicker feet, and the First Sword of the Sealord is the finest of them all. A water dancer is quick as a snake, calm as still water; he sees with all his senses and strikes where his foe is not looking. What do we say to the God of Death? Not today.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleJomsvikingBoardingFury" />
+      <perk ref="LifestyleCaravaneerStrider" />
+      <perk ref="LifestyleGladiatorPromisingAthlete" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_pit_fighter" first_skill="Athletics" second_skill="OneHanded" first_effect="0" second_effect="0" culture="ghiscari">
+    <name>Pit Fighter</name>
+    <description>In the fighting pits of Meereen, Yunkai and Astapor, slaves and freemen fight for gold, glory and their lives before roaring crowds. The greatest pit fighters are loved like princes and paid like them; the rest feed the sand. Those who survive learn to fight through pain, and to give the crowd what it wants.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleGladiatorPromisingAthlete" />
+      <perk ref="LifestyleGladiatorCrowdsFavorite" />
+      <perk ref="LifestyleJomsvikingBoardingFury" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_knight_vale" first_skill="Polearm" second_skill="Riding" first_effect="0" second_effect="0" culture="vale">
+    <name>Knight of the Vale</name>
+    <description>The knights of the Vale are the proudest in the realm and among the finest - heavy horse bred to the mountain roads, keepers of the Bloody Gate, the Gates of the Moon and the high passes against the clansmen. As High as Honour, they say, and they mean it. Few hosts have ever forced the Vale, and none have forgotten its charge.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleRitterIronHorses" />
+      <perk ref="LifestyleCataphractEquites" />
+      <perk ref="LifestyleRitterOathbound" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_knight_west" first_skill="OneHanded" second_skill="Lordship" first_effect="0" second_effect="0" culture="vlandia">
+    <name>Knight of the Westerlands</name>
+    <description>Gold from Casterly Rock buys the finest steel in the Seven Kingdoms, and the knights of the westerlands wear it. They serve the lion and the lords of the hills and the gold mines, rich, disciplined and feared; a Lannister always pays his debts, and so do his knights - in coin or in blood.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleRitterPettySuzerain" />
+      <perk ref="LifestyleRitterOathbound" />
+      <perk ref="LifestyleCataphractKlibanophori" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_knight_storm" first_skill="TwoHanded" second_skill="Riding" first_effect="0" second_effect="0" culture="stormlands">
+    <name>Knight of the Stormlands</name>
+    <description>Stormlanders are as hard as their storms. Their knights fought for Robert at Summerhall and the Trident and held Storm's End through a year of siege; they are known for their stubbornness, their great swords and their warhammers, and for never knowing when they are beaten. Ours is the Fury.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleRitterIronHorses" />
+      <perk ref="LifestyleJomsvikingBoardingFury" />
+      <perk ref="LifestyleRitterOathbound" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_knight_river" first_skill="Riding" second_skill="Tactics" first_effect="0" second_effect="0" culture="river">
+    <name>Knight of the Riverlands</name>
+    <description>Every war in Westeros seems to be fought in the riverlands, and its knights have learned the craft of it the hard way: the fords and the bridges, the burned villages and the broken alliances. Family, Duty, Honour - the river lords hold to their words through every war their neighbours bring them.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleRitterOathbound" />
+      <perk ref="LifestyleCataphractAdaptiveTactics" />
+      <perk ref="LifestyleRitterPettySuzerain" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_knight_crown" first_skill="OneHanded" second_skill="Charm" first_effect="0" second_effect="0" culture="crownlands">
+    <name>Knight of the Crownlands</name>
+    <description>In the shadow of the Red Keep, a knight's sword matters less than his name and his friends. The knights of the crownlands serve the Iron Throne directly - in its tourneys, its city watch and its intrigues - and the cleverest of them rise to the Kingsguard or the small council. The rest learn that King's Landing eats the careless.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleRitterOathbound" />
+      <perk ref="LifestyleCourtierCompanion" />
+      <perk ref="LifestyleRitterIronHorses" />
+    </perks>
+  </lifestyle>
+  <lifestyle id="lifestyle_wk_knight_dorne" first_skill="Polearm" second_skill="Riding" first_effect="0" second_effect="0" culture="aserai">
+    <name>Knight of Dorne</name>
+    <description>Dornish knights ride sand steeds - swift, tireless and never armoured like the heavy horse of the Reach - and fight with lance and spear in the Dornish way: quick, fierce and gone before the enemy can close. The Swords of the Morning of Starfall and the princes of Sunspear have both been among them.</description>
+    <effects>This path's strength is in its perks, learned as you invest focus in it.</effects>
+    <perks>
+      <perk ref="LifestyleCataphractAdaptiveTactics" />
+      <perk ref="LifestyleJawwalCamelMaster" />
+      <perk ref="LifestyleRitterOathbound" />
+    </perks>
+  </lifestyle>
+</lifestyles>

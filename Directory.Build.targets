@@ -1,0 +1,9 @@
+<Project>
+  <Target Name="CopyToGame" AfterTargets="Build" Condition="'$(GameFolder)' != ''">
+    <PropertyGroup>
+      <ModuleBin>$(GameFolder)\Modules\$(AssemblyName)\bin\Win64_Shipping_Client\</ModuleBin>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)$(TargetName).pdb" DestinationFolder="$(ModuleBin)" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Copied $(TargetFileName) to $(ModuleBin)" />
+  </Target>
+</Project>
