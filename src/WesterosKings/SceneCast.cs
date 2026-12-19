@@ -182,8 +182,75 @@ internal static class SceneCast
 		}
 	}
 
+	// Changing an agent's action set rebuilds its animation state. The conversation camera
+	// (SandBox MissionConversationCameraView) reads every conversation agent's skeleton each
+	// frame, and a set change in the middle of a conversation can leave it reading freed bone
+	// data: an AccessViolationException in MakeAgentLookToSpeaker. So while a conversation is
+	// running, set changes are held back and applied by Flush() once it is over.
+	private static readonly List<KeyValuePair<Agent, Action>> _held = new List<KeyValuePair<Agent, Action>>();
+
+	public static bool Talking()
+	{
+		try
+		{
+			return Campaign.Current != null && Campaign.Current.ConversationManager != null && Campaign.Current.ConversationManager.IsConversationInProgress;
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	private static bool Hold(Agent a, Action change)
+	{
+		if (!Talking())
+		{
+			return false;
+		}
+		_held.RemoveAll((KeyValuePair<Agent, Action> x) => x.Key == a);
+		_held.Add(new KeyValuePair<Agent, Action>(a, change));
+		return true;
+	}
+
+	// Call from mission ticks. Applies held set changes once no conversation is running.
+	public static void Flush()
+	{
+		if (_held.Count == 0 || Talking())
+		{
+			return;
+		}
+		List<KeyValuePair<Agent, Action>> list = new List<KeyValuePair<Agent, Action>>(_held);
+		_held.Clear();
+		foreach (KeyValuePair<Agent, Action> item in list)
+		{
+			try
+			{
+				if (item.Key != null && item.Key.Mission == Mission.Current && item.Key.IsActive())
+				{
+					item.Value();
+				}
+			}
+			catch (Exception ex)
+			{
+				Cfg.Log("held action set: " + ex.Message);
+			}
+		}
+	}
+
+	public static void ClearHeld()
+	{
+		_held.Clear();
+	}
+
 	public static bool UseSet(Agent a, string code)
 	{
+		if (Hold(a, delegate
+		{
+			UseSet(a, code);
+		}))
+		{
+			return false;
+		}
 		try
 		{
 			MBActionSet actionSet = MBActionSet.InvalidActionSet;
@@ -216,6 +283,13 @@ internal static class SceneCast
 
 	public static void OwnSet(Agent a)
 	{
+		if (Hold(a, delegate
+		{
+			OwnSet(a);
+		}))
+		{
+			return;
+		}
 		try
 		{
 			AnimationSystemData animationSystemData = a.Monster.FillAnimationSystemData(a.Character.GetStepSize(), hasClippingPlane: false, a.IsFemale);
@@ -292,6 +366,10 @@ internal static class SceneCast
 
 	public static bool ApplySet(Agent a, string name)
 	{
+		if (Talking())
+		{
+			return false;
+		}
 		try
 		{
 			MBActionSet actionSet = MBActionSet.GetActionSet(name);

@@ -92,6 +92,7 @@ public class StudyLogic : MissionLogic
 
 	public override void OnMissionTick(float dt)
 	{
+		SceneCast.Flush();
 		if (_done)
 		{
 			return;
@@ -144,7 +145,7 @@ public class StudyLogic : MissionLogic
 				if ((_anim += dt) > 2.5f)
 				{
 					_anim = 0f;
-					if (_usePose != null && _me.MovementVelocity.LengthSquared < 0.05f && _me.GetCurrentAction(0) != BookPose)
+					if (_usePose != null && !Talking() && _me.MovementVelocity.LengthSquared < 0.05f && _me.GetCurrentAction(0) != BookPose)
 					{
 						SceneCast.Act(_me, _usePose);
 					}
@@ -387,6 +388,7 @@ public class StudyLogic : MissionLogic
 	protected override void OnEndMission()
 	{
 		base.OnEndMission();
+		SceneCast.ClearHeld();
 		if (_phase == 1)
 		{
 			End(null);

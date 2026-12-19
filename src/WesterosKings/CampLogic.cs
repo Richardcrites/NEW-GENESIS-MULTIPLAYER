@@ -1043,8 +1043,14 @@ public class CampLogic : MissionLogic
 			if (pose != null)
 			{
 				string text = SceneCast.SetFor(pose);
-				if (text != null && !_inSet.Contains(a) && SceneCast.UseSet(a, text))
+				if (text != null && !_inSet.Contains(a))
 				{
+					if (!SceneCast.UseSet(a, text))
+					{
+						// No set change during a conversation: skip the pose rather than play a
+						// clip the agent's own set lacks.
+						return;
+					}
 					_inSet.Add(a);
 				}
 				SceneCast.Act(a, pose);
@@ -1093,6 +1099,7 @@ public class CampLogic : MissionLogic
 
 	public override void OnMissionTick(float dt)
 	{
+		SceneCast.Flush();
 		if (!_ready || _ended)
 		{
 			return;
@@ -1822,6 +1829,7 @@ public class CampLogic : MissionLogic
 	protected override void OnEndMission()
 	{
 		base.OnEndMission();
+		SceneCast.ClearHeld();
 		_r.Seconds = _t;
 		_ended = true;
 		if (_doing != null && _doing.Prog > _doing.Need * 0.7f)
