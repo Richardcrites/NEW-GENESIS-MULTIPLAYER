@@ -122,10 +122,10 @@ public class RoadTalkLogic
 	{
 		if (AIInfluenceApi.IsReady)
 		{
-			Cfg.Say(string.Concat(Hero.MainHero.Name, ": ", text));
 			bool flag = AIInfluenceApi.Scene.SubmitPlayerLine("WesterosKings", text);
 			if (!flag)
 			{
+				Cfg.Say(string.Concat(Hero.MainHero.Name, ": ", text));
 				flag = AIInfluenceApi.Scene.ApproachPlayer("WesterosKings", h.StringId, string.Concat("You are riding with your squire ", Hero.MainHero.Name, " on the march. They have just said to you: \"", text.Replace("\"", "'"), "\" Answer them, as you ride."));
 			}
 			Cfg.Log(string.Concat("Road talk reply to ", h.Name, ": ", (!flag) ? "refused" : "sent"));

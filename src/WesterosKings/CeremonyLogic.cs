@@ -290,9 +290,9 @@ public class CeremonyLogic : MissionLogic
 			_typing = false;
 			if (!string.IsNullOrWhiteSpace(text))
 			{
-				Cfg.Say(string.Concat(Hero.MainHero.Name, ": ", text));
 				if (!Aii.SayAsPlayer(text))
 				{
+					Cfg.Say(string.Concat(Hero.MainHero.Name, ": ", text));
 					Aii.Approach(k, string.Concat("Your squire ", Hero.MainHero.Name, " kneels before you at their knighting and says: \"", text.Replace("\"", "'"), "\" Answer them, and if they have sworn, bid them arise as Ser ", Hero.MainHero.FirstName, "."));
 				}
 				if (!_vowed)

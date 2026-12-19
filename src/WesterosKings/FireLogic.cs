@@ -58,9 +58,9 @@ public class FireLogic : MissionLogic
 				_typing = false;
 				if (!string.IsNullOrWhiteSpace(txt))
 				{
-					Cfg.Say(string.Concat(Hero.MainHero.Name, ": ", txt));
 					if (!Aii.SayAsPlayer(txt))
 					{
+						Cfg.Say(string.Concat(Hero.MainHero.Name, ": ", txt));
 						Aii.Approach(_k, string.Concat("At the campfire your squire ", Hero.MainHero.Name, " says to you: \"", txt.Replace("\"", "'"), "\" Answer them."));
 					}
 				}

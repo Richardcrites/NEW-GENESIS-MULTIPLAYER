@@ -300,9 +300,9 @@ public class OutingLogic : MissionLogic
 			_typing = false;
 			if (!string.IsNullOrWhiteSpace(txt))
 			{
-				Cfg.Say(string.Concat(Hero.MainHero.Name, ": ", txt));
 				if (!Aii.SayAsPlayer(txt))
 				{
+					Cfg.Say(string.Concat(Hero.MainHero.Name, ": ", txt));
 					Aii.Approach(_h, string.Concat("On your ", (!Ride) ? "walk" : "ride", " together ", Hero.MainHero.Name, " says to you: \"", txt.Replace("\"", "'"), "\" Answer them."));
 				}
 			}

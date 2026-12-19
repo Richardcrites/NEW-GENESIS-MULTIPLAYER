@@ -1478,9 +1478,9 @@ public class CampLogic : MissionLogic
 			_typing = false;
 			if (!string.IsNullOrWhiteSpace(txt))
 			{
-				Cfg.Say(string.Concat(Hero.MainHero.Name, ": ", txt));
 				if (!Aii.SayAsPlayer(txt))
 				{
+					Cfg.Say(string.Concat(Hero.MainHero.Name, ": ", txt));
 					Aii.Approach(_knight, string.Concat("At the camp fire your squire ", Hero.MainHero.Name, " says to you: \"", txt.Replace("\"", "'"), "\" Answer them."));
 				}
 			}
