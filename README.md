@@ -7,7 +7,7 @@ Source for my Mount & Blade II: Bannerlord mods, built for **Bannerlord 1.5.7** 
 | --- | --- | --- | --- |
 | Westeros Kings | `src/WesterosKings` | 2.10.2 | Banner Kings, MCM, Harmony; optional AI Influence, Artem's Hunts, Hedge Knights, MasterStrikes |
 | Book Time | `src/BookTime` | 2.1.0 | MCM, Harmony |
-| Westeros Tourneys | `src/WesterosTourneys` | 1.0.0 | MCM; optional AI Influence |
+| Westeros Tourneys | `src/WesterosTourneys` | 1.0.1 | MCM; optional AI Influence |
 | Westeros Trades | `src/WesterosTrades` | 1.0.2 | MCM; optional AI Influence |
 
 `modules/<Mod>/` holds the files each mod ships in its module folder: settings JSON,

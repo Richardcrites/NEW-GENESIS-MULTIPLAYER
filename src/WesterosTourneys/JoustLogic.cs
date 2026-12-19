@@ -94,13 +94,14 @@ public class JoustLogic : FieldLogic
 			{
 			}
 			Lay();
+			ChooseLists();
 			Clan playerClan = Clan.PlayerClan;
 			_mine = base.Mission.Teams.Add(BattleSideEnum.Defender, (uint)(((int?)playerClan?.Color) ?? (-7706054)), (uint)(((int?)playerClan?.Color2) ?? (-12965350)), _mystery ? null : playerClan?.Banner, isPlayerGeneral: true, isPlayerSergeant: false, isSettingRelations: false);
 			_theirs = base.Mission.Teams.Add(BattleSideEnum.Attacker, 4289018426u, uint.MaxValue, null, isPlayerGeneral: false, isPlayerSergeant: false, isSettingRelations: false);
 			_mine.SetIsEnemyOf(_theirs, isEnemyOf: true);
 			base.Mission.PlayerTeam = _mine;
-			_a = C - F * 38f + R * 2.2f;
-			_bEnd = C + F * 38f - R * 2.2f;
+			_a = C - F * 38f + R * LaneOffset;
+			_bEnd = C + F * 38f - R * LaneOffset;
 			if (Cfg.S.Barrier)
 			{
 				Tilt();
@@ -116,6 +117,177 @@ public class JoustLogic : FieldLogic
 		{
 			Cfg.Log("joust: " + ex);
 			_over = true;
+		}
+	}
+
+	// Half the length of the lists, including room to ride out past the far end.
+	private const float ListHalf = 44f;
+
+	// Riders' lanes sit this far either side of the tilt.
+	private const float LaneOffset = 2.2f;
+
+	// Look for a stretch of the scene where both riders' lanes and the tilt line lie on the
+	// navmesh, inside the mission boundary, clear of obstacles and on gentle ground. Battle
+	// scenes are not built for jousting, so the centre of the map is often a poor spot.
+	private void ChooseLists()
+	{
+		Vec2 bestC = C;
+		Vec2 bestF = F;
+		float bestScore = float.MaxValue;
+		int tried = 0;
+		float start = MBRandom.RandomFloat * 3.1416f;
+		float[] rings = new float[4] { 0f, 15f, 30f, 45f };
+		foreach (float ring in rings)
+		{
+			int spokes = ((ring == 0f) ? 1 : 8);
+			for (int i = 0; i < spokes; i++)
+			{
+				float a = (float)i / (float)spokes * 6.2832f;
+				Vec2 c = C + new Vec2((float)Math.Cos(a), (float)Math.Sin(a)) * ring;
+				for (int h = 0; h < 12; h++)
+				{
+					float ang = start + (float)h * 0.2618f;
+					Vec2 f = new Vec2((float)Math.Cos(ang), (float)Math.Sin(ang));
+					tried++;
+					float score = ScoreLists(c, f);
+					if (score < bestScore)
+					{
+						bestScore = score;
+						bestC = c;
+						bestF = f;
+					}
+					if (score < 4f)
+					{
+						goto found;
+					}
+				}
+			}
+		}
+		found:
+		C = bestC;
+		F = bestF;
+		R = new Vec2(F.y, 0f - F.x);
+		if (bestScore < 1000f)
+		{
+			Cfg.Log("Lists laid on the navmesh after " + tried + " tries (ground rises " + bestScore.ToString("0.0") + " m).");
+		}
+		else
+		{
+			Cfg.Log("No clear stretch of navmesh for the lists (best score " + bestScore.ToString("0") + " after " + tried + " tries) - riders may snag.");
+		}
+	}
+
+	// Lower is better. Each sample off the navmesh, outside the boundary or on a step costs
+	// 1000; a blocked lane costs 5000. A clean lane scores its total rise in metres.
+	private float ScoreLists(Vec2 c, Vec2 f)
+	{
+		Vec2 r = new Vec2(f.y, 0f - f.x);
+		float bad = 0f;
+		float lo = float.MaxValue;
+		float hi = float.MinValue;
+		float[] lanes = new float[3] { LaneOffset, 0f, 0f - LaneOffset };
+		foreach (float off in lanes)
+		{
+			float prev = float.NaN;
+			for (float d = 0f - ListHalf; d <= ListHalf; d += 4f)
+			{
+				Vec2 p = c + f * d + r * off;
+				if (!OnNavMesh(p))
+				{
+					bad += 1000f;
+					continue;
+				}
+				float z = GroundAt(p);
+				if (!float.IsNaN(prev) && Math.Abs(z - prev) > 1f)
+				{
+					bad += 1000f;
+				}
+				prev = z;
+				lo = Math.Min(lo, z);
+				hi = Math.Max(hi, z);
+			}
+			if (bad == 0f && !LineClear(c - f * ListHalf + r * off, c + f * ListHalf + r * off))
+			{
+				bad += 5000f;
+			}
+			if (bad > 0f)
+			{
+				return bad;
+			}
+		}
+		return hi - lo;
+	}
+
+	private bool OnNavMesh(Vec2 p)
+	{
+		try
+		{
+			if (!base.Mission.IsPositionInsideBoundaries(p))
+			{
+				return false;
+			}
+			Vec3 position = At(p);
+			int faceGroupId;
+			return base.Mission.Scene.GetNavigationMeshForPosition(in position, out faceGroupId, 1.5f, excludeDynamicNavigationMeshes: false) != UIntPtr.Zero;
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	private bool LineClear(Vec2 from, Vec2 to)
+	{
+		try
+		{
+			WorldPosition position = new WorldPosition(base.Mission.Scene, At(from));
+			WorldPosition destination = new WorldPosition(base.Mission.Scene, At(to));
+			return base.Mission.Scene.IsLineToPointClear(ref position, ref destination, 0.8f);
+		}
+		catch
+		{
+			return true;
+		}
+	}
+
+	// Send the AI down its own side of the tilt, past the player's end. Fence pieces placed at
+	// runtime are not part of the navmesh, so a free AI would path straight through the tilt.
+	private void RideLane(Agent a, Vec2 to)
+	{
+		if (a == null || !a.IsActive())
+		{
+			return;
+		}
+		try
+		{
+			WorldPosition position = new WorldPosition(base.Mission.Scene, At(to));
+			a.SetScriptedPosition(ref position, addHumanLikeDelay: false, Agent.AIScriptedFrameFlags.NeverSlowDown);
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("joust lane: " + ex.Message);
+		}
+	}
+
+	private static void Hold(Agent a)
+	{
+		if (a == null || !a.IsActive())
+		{
+			return;
+		}
+		try
+		{
+			a.DisableScriptedMovement();
+		}
+		catch
+		{
+		}
+		try
+		{
+			a.SetIsAIPaused(isPaused: true);
+		}
+		catch
+		{
 		}
 	}
 
@@ -205,18 +377,12 @@ public class JoustLogic : FieldLogic
 		_close = false;
 		_hitMe = (_hitFoe = false);
 		_hitAt = -1f;
+		Hold(_foe);
 		FieldLogic.Heal(_me);
 		FieldLogic.Heal(_foe);
 		FieldLogic.Put(_me, At(_a));
 		FieldLogic.Put(_foe, At(_bEnd));
 		Mark();
-		try
-		{
-			_foe.SetIsAIPaused(isPaused: true);
-		}
-		catch
-		{
-		}
 		FieldLogic.Say("Pass " + _pass + " - to your end of the lists. The marshal raises his baton...");
 	}
 
@@ -245,6 +411,7 @@ public class JoustLogic : FieldLogic
 					catch
 					{
 					}
+					RideLane(_foe, C - F * ListHalf - R * LaneOffset);
 					FieldLogic.Say("Charge!");
 				}
 			}
@@ -354,6 +521,7 @@ public class JoustLogic : FieldLogic
 	private void EndPass()
 	{
 		_state = 3;
+		Hold(_foe);
 		FieldLogic.Say("Pass " + _pass + ": " + _sMe + " to " + _sFoe + ".");
 		int num = Bracket.Winner(_sMe, _sFoe, aFell: false, bFell: false);
 		if (_pass >= Cfg.S.Passes && num >= 0)
