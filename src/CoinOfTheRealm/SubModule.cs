@@ -1,4 +1,5 @@
 using HarmonyLib;
+using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
 
@@ -6,7 +7,7 @@ namespace Coin;
 
 public class SubModule : MBSubModuleBase
 {
-	public const string Version = "1.0.0";
+	public const string Version = "1.1.0";
 
 	private static bool _installed;
 
@@ -15,7 +16,9 @@ public class SubModule : MBSubModuleBase
 		base.OnSubModuleLoad();
 		Cfg.Load();
 		Cfg.Log("Coin of the Realm " + Version + " loaded.");
-		Patches.Install(new Harmony("coinoftherealm"));
+		Harmony h = new Harmony("coinoftherealm");
+		Patches.Install(h);
+		Prices.Patch(h);
 	}
 
 	protected override void OnBeforeInitialModuleScreenSetAsRoot()
@@ -33,5 +36,9 @@ public class SubModule : MBSubModuleBase
 	{
 		base.OnGameStart(game, starter);
 		Sprites.Apply();
+		if (game.GameType is Campaign && starter is CampaignGameStarter cs)
+		{
+			cs.AddBehavior(new PriceBehavior());
+		}
 	}
 }

@@ -21,4 +21,19 @@ public class Settings
 
 	// "denars" with no sum before it reads "coin".
 	public bool RenameDenars = true;
+
+	// Book prices for armour, weapons and horses: above From, value = From * (value / From) ^ Curve.
+	public bool BookPrices = true;
+
+	public int ArmourFrom = 100;
+
+	public float ArmourCurve = 0.4f;
+
+	public int WeaponFrom = 100;
+
+	public float WeaponCurve = 0.45f;
+
+	public int HorseFrom = 1000;
+
+	public float HorseCurve = 0.7f;
 }

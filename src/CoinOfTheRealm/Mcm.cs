@@ -34,7 +34,14 @@ internal static class Mcm
 		B("1. Coin", "ShowMoons", "Count silver moons too", "A moon is 7 stags; 30 make a dragon."),
 		B("2. Looks", "UseIcons", "Coin pictures in text", "Off: the coins are named in words."),
 		B("2. Looks", "SwapCoinIcon", "Replace the game's coin picture", "With the stag (or star). Takes effect when the game restarts."),
-		B("2. Looks", "RenameDenars", "Say coin, not denars", "Where a text says denars with no sum before it.")
+		B("2. Looks", "RenameDenars", "Say coin, not denars", "Where a text says denars with no sum before it."),
+		B("3. Book prices", "BookPrices", "Book prices for gear", "Armour, weapons and horses cost what they do in the books: a plain suit of steel about 800 stags, a palfrey 750. Off: the game's own prices."),
+		N("3. Book prices", "ArmourFrom", "Armour: dearer than this is cheaper", 0f, 5000f, "Armour, helms, gloves, boots, cloaks and barding worth less than this keep their price."),
+		N("3. Book prices", "ArmourCurve", "Armour: how hard (lower = cheaper)", 0.1f, 1f, "Above the line, price = line x (price / line) ^ this. 1 = the game's prices. 0.4: a 30,000 coat costs about 980, the dearest about 2,000."),
+		N("3. Book prices", "WeaponFrom", "Weapons: dearer than this is cheaper", 0f, 5000f, "Weapons, shields and ammunition."),
+		N("3. Book prices", "WeaponCurve", "Weapons: how hard (lower = cheaper)", 0.1f, 1f, "0.45: a 3,000 sword costs about 460."),
+		N("3. Book prices", "HorseFrom", "Horses: dearer than this is cheaper", 0f, 10000f, "Riding horses are already near the books' price; only war horses come down."),
+		N("3. Book prices", "HorseCurve", "Horses: how hard (lower = cheaper)", 0.1f, 1f, "0.7: a 4,000 war horse costs about 2,600.")
 	};
 
 	public static void Register()
@@ -171,6 +178,10 @@ internal static class Mcm
 			{
 				f.SetValue(Cfg.S, v);
 				Cfg.Save();
+				if (f.Name.StartsWith("Armour") || f.Name.StartsWith("Weapon") || f.Name.StartsWith("Horse") || f.Name == "BookPrices")
+				{
+					Prices.ApplyAll(report: false);
+				}
 			}
 		}
 		catch (Exception ex)

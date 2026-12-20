@@ -9,7 +9,7 @@ Source for my Mount & Blade II: Bannerlord mods, built for **Bannerlord 1.5.7** 
 | Book Time | `src/BookTime` | 2.1.3 | MCM, Harmony |
 | Westeros Tourneys | `src/WesterosTourneys` | 1.0.1 | MCM; optional AI Influence |
 | Westeros Trades | `src/WesterosTrades` | 1.0.4 | MCM; optional AI Influence |
-| Coin of the Realm | `src/CoinOfTheRealm` | 1.0.0 | Harmony; optional MCM |
+| Coin of the Realm | `src/CoinOfTheRealm` | 1.1.0 | Harmony; optional MCM |
 
 `modules/<Mod>/` is each mod's module folder minus the DLL: `SubModule.xml`, Westeros Kings'
 `ModuleData` (item modifiers, and Banner Kings lifestyles under `ModuleData/BKData`, the only
@@ -42,7 +42,15 @@ star); sums are told in gold dragons and stags, optionally with silver moons
 It rewrites game text: a sum followed by the coin picture or the word denars. The coin pictures
 are `modules/CoinOfTheRealm/GUI/Coins/*.png`, made by `assets/CoinOfTheRealm/tools/make_coins.py`
 (see `CREDITS.txt`). Numbers shown on their own, such as the gold on the map bar, stay a count of
-stags. Prices are not changed.
+stags.
+
+Book prices: the books put a palfrey at 750 stags and a plain, complete suit of steel at about
+800 (Ashford, *The Hedge Knight*), where the game asks ten to a hundred times that for armour.
+Armour, weapons and horses above a threshold are bent down on a curve,
+`new = from * (old / from) ^ curve` (defaults: armour 100 / 0.4, weapons 100 / 0.45, horses
+1000 / 0.7), when a session starts and for items valued later (smithing). Trade goods, food and
+animals keep their prices, as do wages, recruiting, ransoms and income. The log lists the
+cheapest, middle and five dearest items of each kind before and after, for tuning.
 
 ## Installing
 

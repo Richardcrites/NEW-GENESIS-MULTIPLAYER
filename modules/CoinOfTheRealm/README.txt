@@ -1,4 +1,4 @@
-Coin of the Realm 1.0.0 - book money for Realm of Thrones
+Coin of the Realm 1.1.0 - book money for Realm of Thrones
 
 Denars become the coin of the Seven Kingdoms:
   8 copper pennies = 1 copper star
@@ -17,8 +17,20 @@ Settings (Mod Options, or coin.json in this folder):
   Coin pictures in text     - off: the coins are named in words
   Replace the game's coin picture
   Say coin, not denars
+  Book prices for gear, and how hard armour, weapons and horses are cut (see below)
 
-Only the wording and pictures change: prices and your purse do not. Numbers the game shows
-without the coin picture (the gold on the map bar, for one) stay a count of stags.
+BOOK PRICES
+In The Hedge Knight a palfrey sells for 750 stags and a plain, complete suit of steel armour
+costs about 800. The game charges ten to a hundred times that for armour and weapons, so gear
+above a line is cut on a curve; cheap gear is unchanged and the dearest is cut most:
+  armour   a 30,000 coat of plate -> about 980 stags (4 dragons); the dearest about 2,000
+  weapons  a 3,000 sword -> about 460; a 60,000 one -> about 1,780
+  horses   riding horses unchanged; a 4,000 war horse -> about 2,600
+Loot sells for less too, so early money is harder to come by. Trade goods, food, animals,
+wages, recruiting, ransoms and income are not changed. Changes in Mod Options apply at once.
+coin.log lists the cheapest, middle and dearest items of each kind before and after - send it
+if a price looks wrong.
+
+Numbers the game shows without the coin picture (the gold on the map bar, for one) stay a count of stags.
 Something not converting, or a picture missing? Send coin.log from this folder.
 Needs Harmony; MCM is optional.
