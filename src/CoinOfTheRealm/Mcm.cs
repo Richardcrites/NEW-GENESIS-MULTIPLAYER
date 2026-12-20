@@ -36,6 +36,7 @@ internal static class Mcm
 		B("2. Looks", "SwapCoinIcon", "Replace the game's coin picture", "With the stag (or star). Takes effect when the game restarts."),
 		B("2. Looks", "RenameDenars", "Say coin, not denars", "Where a text says denars with no sum before it."),
 		B("3. Book prices", "BookPrices", "Book prices for gear", "Armour, weapons and horses cost what they do in the books: a plain suit of steel about 800 stags, a palfrey 750. Off: the game's own prices."),
+		B("3. Book prices", "BookGoods", "Book prices for goods, food and drink", "From prices.txt in the mod folder: bread, fish and ale cheap; wine, spice, silk and fur dear; Arbor gold and saffron dearest."),
 		N("3. Book prices", "ArmourFrom", "Armour: dearer than this is cheaper", 0f, 5000f, "Armour, helms, gloves, boots, cloaks and barding worth less than this keep their price."),
 		N("3. Book prices", "ArmourCurve", "Armour: how hard (lower = cheaper)", 0.1f, 1f, "Above the line, price = line x (price / line) ^ this. 1 = the game's prices. 0.4: a 30,000 coat costs about 980, the dearest about 2,000."),
 		N("3. Book prices", "WeaponFrom", "Weapons: dearer than this is cheaper", 0f, 5000f, "Weapons, shields and ammunition."),
@@ -178,7 +179,7 @@ internal static class Mcm
 			{
 				f.SetValue(Cfg.S, v);
 				Cfg.Save();
-				if (f.Name.StartsWith("Armour") || f.Name.StartsWith("Weapon") || f.Name.StartsWith("Horse") || f.Name == "BookPrices")
+				if (f.Name.StartsWith("Armour") || f.Name.StartsWith("Weapon") || f.Name.StartsWith("Horse") || f.Name == "BookPrices" || f.Name == "BookGoods")
 				{
 					Prices.ApplyAll(report: false);
 				}

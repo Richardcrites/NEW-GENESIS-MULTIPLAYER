@@ -1,0 +1,72 @@
+# Coin of the Realm - book prices for goods, food and drink.
+#
+#   category:<id> = x    every item in the game's trade category <id> costs x times its price
+#   name:<word>   = x    goods whose name has <word> in it (overrides their category);
+#                        name:<word>@<category> only within that category
+#   gear:<word>   = x    armour, weapons or horses whose name has <word> in it: replaces the
+#                        price curve (1 = the game's own price)
+#   item:<id>     = x    one item by its id, goods or gear (overrides everything)
+# coin.log lists every category in your game with an example
+# item, and says which ones no rule here covers. One coin is a silver stag (56 pennies).
+
+# --- Staples: coppers, not silver ---------------------------------------------------------
+# Bread is a penny a loaf; a game sack of grain feeds twenty men for a day, a few dozen
+# pennies' worth. Fish is the common man's meat on every coast and river.
+category:grain   = 0.5
+category:fish    = 0.5
+category:grape   = 0.7
+category:meat    = 0.8
+category:cheese  = 0.8
+category:butter  = 0.9
+category:olives  = 1.0
+# Ale is what the smallfolk drink - coppers a tankard at any inn.
+category:beer    = 0.5
+
+# --- Wine: the Reach and Dorne ship it everywhere, and it is never cheap ------------------
+category:wine    = 1.4
+# Arbor gold: the finest and dearest wine in Westeros. Dornish reds come close behind.
+name:arbor@wine  = 3.0
+name:dornish@wine = 2.0
+
+# --- Spice and salt: from the Free Cities and the Summer Isles ----------------------------
+# Pepper, cloves and nutmeg are for lords' tables; saffron is worth more than gold.
+category:spice   = 2.5
+name:saffron     = 5.0
+name:pepper      = 2.0
+category:salt    = 1.4
+category:dates   = 1.5
+category:oil     = 1.0
+
+# --- Cloth, fur and finery -----------------------------------------------------------------
+category:wool    = 0.7
+category:flax    = 0.7
+category:cotton  = 1.0
+category:linen   = 0.9
+category:cloth   = 0.8
+# Silk and velvet come across the narrow sea; Myrish lace is a lady's prize.
+category:velvet  = 1.5
+name:myrish      = 1.5
+name:silk        = 1.5
+# Northern furs are wanted in every southern hall.
+category:fur     = 1.3
+category:hides   = 0.7
+category:leather = 0.8
+category:jewelry = 1.2
+category:silver  = 1.0
+
+# --- Wood, clay and iron ---------------------------------------------------------------------
+category:hardwood = 0.7
+category:clay     = 0.6
+category:pottery  = 0.7
+category:tools    = 0.8
+category:iron     = 1.0
+
+# --- Beasts --------------------------------------------------------------------------------
+# A cow or a pig is a farmer's wealth, but it is still a matter of stags, not dragons.
+category:cow     = 0.5
+category:sheep   = 0.5
+category:hog     = 0.5
+
+# --- Gear that is beyond price -------------------------------------------------------------
+# Valyrian steel is not cut down: no house sells its sword, whatever the coin.
+gear:valyrian    = 1.0

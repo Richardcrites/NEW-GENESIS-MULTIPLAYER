@@ -114,10 +114,6 @@ public static class Prices
 	private static int Target(Kind k, int v)
 	{
 		Settings s = Cfg.S;
-		if (!s.BookPrices)
-		{
-			return v;
-		}
 		switch (k)
 		{
 		case Kind.Armour:
@@ -134,12 +130,14 @@ public static class Prices
 	private static void Apply(ItemObject it)
 	{
 		Kind k = KindOf(it);
-		if (k == Kind.None)
-		{
-			return;
-		}
 		int orig = Base.GetValue(it, (ItemObject x) => new StrongBox<int>(x.Value)).Value;
-		int v = Target(k, orig);
+		int v = orig;
+		bool on = (k == Kind.None) ? Cfg.S.BookGoods : Cfg.S.BookPrices;
+		if (on)
+		{
+			float? f = Rules.Factor(it, k != Kind.None);
+			v = f.HasValue ? Math.Max(1, (int)Math.Round((double)orig * (double)f.Value)) : Target(k, orig);
+		}
 		if (v != it.Value)
 		{
 			_set.Invoke(it, new object[1] { v });
@@ -160,6 +158,7 @@ public static class Prices
 			{
 				return;
 			}
+			Rules.Load();
 			int n = 0;
 			foreach (ItemObject it in all)
 			{
@@ -173,7 +172,7 @@ public static class Prices
 				}
 			}
 			_live = true;
-			Cfg.Log("prices: " + n + " items priced (" + (Cfg.S.BookPrices ? "book prices" : "the game's own") + ").");
+			Cfg.Log("prices: " + n + " items priced (" + (Cfg.S.BookPrices ? "book gear" : "game gear") + ", " + (Cfg.S.BookGoods ? "book goods" : "game goods") + ").");
 			if (report)
 			{
 				Report(all);
@@ -185,9 +184,28 @@ public static class Prices
 		}
 	}
 
-	// For tuning: what each kind of gear cost before and after.
+	// For tuning: what each kind of gear cost before and after, and every goods category.
 	private static void Report(IEnumerable<ItemObject> all)
 	{
+		List<string> bare = new List<string>();
+		foreach (IGrouping<string, ItemObject> g in from it in all
+			where KindOf(it) == Kind.None && it.ItemCategory != null
+			group it by it.ItemCategory.StringId into g
+			orderby g.Key
+			select g)
+		{
+			ItemObject ex = g.First();
+			int was = Base.TryGetValue(ex, out StrongBox<int> b) ? b.Value : ex.Value;
+			Cfg.Log("  goods " + g.Key + ": " + g.Count() + " items, e.g. " + ex.Name?.ToString() + " " + was + " -> " + ex.Value + (Rules.HasCategory(g.Key) ? "" : "  (no rule)"));
+			if (!Rules.HasCategory(g.Key))
+			{
+				bare.Add(g.Key);
+			}
+		}
+		if (bare.Count > 0)
+		{
+			Cfg.Log("  goods categories with no rule in prices.txt: " + string.Join(", ", bare));
+		}
 		foreach (Kind k in new Kind[3] { Kind.Armour, Kind.Weapon, Kind.Horse })
 		{
 			List<(ItemObject it, int was)> list = (from it in all

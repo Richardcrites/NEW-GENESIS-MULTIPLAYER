@@ -7,7 +7,7 @@ namespace Coin;
 
 public class SubModule : MBSubModuleBase
 {
-	public const string Version = "1.1.0";
+	public const string Version = "1.2.0";
 
 	private static bool _installed;
 

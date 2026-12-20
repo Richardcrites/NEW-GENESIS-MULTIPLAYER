@@ -25,6 +25,9 @@ public class Settings
 	// Book prices for armour, weapons and horses: above From, value = From * (value / From) ^ Curve.
 	public bool BookPrices = true;
 
+	// Goods, food and drink priced by prices.txt.
+	public bool BookGoods = true;
+
 	public int ArmourFrom = 100;
 
 	public float ArmourCurve = 0.4f;

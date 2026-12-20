@@ -9,7 +9,7 @@ Source for my Mount & Blade II: Bannerlord mods, built for **Bannerlord 1.5.7** 
 | Book Time | `src/BookTime` | 2.1.3 | MCM, Harmony |
 | Westeros Tourneys | `src/WesterosTourneys` | 1.0.1 | MCM; optional AI Influence |
 | Westeros Trades | `src/WesterosTrades` | 1.0.4 | MCM; optional AI Influence |
-| Coin of the Realm | `src/CoinOfTheRealm` | 1.1.0 | Harmony; optional MCM |
+| Coin of the Realm | `src/CoinOfTheRealm` | 1.2.0 | Harmony; optional MCM |
 
 `modules/<Mod>/` is each mod's module folder minus the DLL: `SubModule.xml`, Westeros Kings'
 `ModuleData` (item modifiers, and Banner Kings lifestyles under `ModuleData/BKData`, the only
@@ -49,8 +49,12 @@ Book prices: the books put a palfrey at 750 stags and a plain, complete suit of 
 Armour, weapons and horses above a threshold are bent down on a curve,
 `new = from * (old / from) ^ curve` (defaults: armour 100 / 0.4, weapons 100 / 0.45, horses
 1000 / 0.7), when a session starts and for items valued later (smithing). Trade goods, food and
-animals keep their prices, as do wages, recruiting, ransoms and income. The log lists the
-cheapest, middle and five dearest items of each kind before and after, for tuning.
+animals are priced by `modules/CoinOfTheRealm/prices.txt` instead: rules by trade category, by a
+word in the name (optionally within one category), for gear by name (Valyrian steel is never
+cut), or by item id. Staples (grain, fish, ale) are halved; wine, salt, spice, silk and fur are
+dearer; Arbor gold and saffron dearest. Wages, recruiting, ransoms and income are unchanged.
+The log lists the cheapest, middle and five dearest items of each kind of gear before and
+after, every goods category with an example, and the categories no rule covers.
 
 ## Installing
 

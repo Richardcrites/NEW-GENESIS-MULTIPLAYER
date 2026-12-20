@@ -1,4 +1,4 @@
-Coin of the Realm 1.1.0 - book money for Realm of Thrones
+Coin of the Realm 1.2.0 - book money for Realm of Thrones
 
 Denars become the coin of the Seven Kingdoms:
   8 copper pennies = 1 copper star
@@ -26,10 +26,19 @@ above a line is cut on a curve; cheap gear is unchanged and the dearest is cut m
   armour   a 30,000 coat of plate -> about 980 stags (4 dragons); the dearest about 2,000
   weapons  a 3,000 sword -> about 460; a 60,000 one -> about 1,780
   horses   riding horses unchanged; a 4,000 war horse -> about 2,600
-Loot sells for less too, so early money is harder to come by. Trade goods, food, animals,
-wages, recruiting, ransoms and income are not changed. Changes in Mod Options apply at once.
-coin.log lists the cheapest, middle and dearest items of each kind before and after - send it
-if a price looks wrong.
+Valyrian steel is never cut. Loot sells for less too, so early money is harder to come by.
+
+FOOD, DRINK AND GOODS (prices.txt in this folder - edit it freely)
+  Cheap, as for smallfolk: grain and fish x0.5, ale x0.5, meat and cheese x0.8
+  Dear, shipped from afar: wine x1.4, salt x1.4, dates x1.5, silk/velvet/Myrish lace x1.5,
+    northern fur x1.3, spice x2.5
+  Dearest: Dornish red x2, Arbor gold x3, saffron x5 (worth more than gold)
+  Cheaper: wool, flax, hides, clay, pottery, timber, tools; livestock x0.5
+Town markets settle over a few days as supply and demand catch up. Wages, recruiting,
+ransoms and income are not changed. Changes in Mod Options apply at once; edits to
+prices.txt when a save loads.
+coin.log lists the gear before and after, every goods category with an example item, and
+any category no rule covers - send it if a price looks wrong.
 
 Numbers the game shows without the coin picture (the gold on the map bar, for one) stay a count of stags.
 Something not converting, or a picture missing? Send coin.log from this folder.
