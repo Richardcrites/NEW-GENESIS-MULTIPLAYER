@@ -1,72 +1,153 @@
 # Coin of the Realm - book prices for goods, food and drink.
 #
-#   category:<id> = x    every item in the game's trade category <id> costs x times its price
-#   name:<word>   = x    goods whose name has <word> in it (overrides their category);
-#                        name:<word>@<category> only within that category
-#   gear:<word>   = x    armour, weapons or horses whose name has <word> in it: replaces the
-#                        price curve (1 = the game's own price)
-#   item:<id>     = x    one item by its id, goods or gear (overrides everything)
-# coin.log lists every category in your game with an example
-# item, and says which ones no rule here covers. One coin is a silver stag (56 pennies).
+# Each rule gives a book price for ONE game unit ("2 stags", "1 dragon", "3 moons", "4 stars",
+# "20 pennies"), or a plain number to multiply the game's price by ("0.5"). The town's supply
+# and demand still move the price up or down from there - a market short of bread asks more.
+#
+#   name:<word> = v           goods with that word in the name ("pie" matches "Meat Pie" and
+#                             "Pies", not "Pierced"); name:<word>@<category> only in that category
+#   category:<id> = v         goods in that trade category
+#   item:<id> = v             one item by its id (goods or gear)
+#   gear:<word> = v           armour, weapons or horses by name - replaces the price curve
+#   food = v                  any food no rule names
+#   goods = v                 any other good no rule names
+# The first name rule that matches wins, so put the particular before the general.
+# coin.log lists every good in your game with its category, its price before and after, and the
+# rule it got. One coin is a silver stag: 56 pennies, 7 stars, 1/7 moon, 1/210 dragon.
+#
+# Scale: one game unit of food feeds twenty men for a day. A loaf is a penny or two and a
+# man eats a few pennies' worth a day, so a unit of plain food is a stag or two - set against
+# a soldier's pay of a stag or two a DAY. A unit of drink is a cask.
 
-# --- Staples: coppers, not silver ---------------------------------------------------------
-# Bread is a penny a loaf; a game sack of grain feeds twenty men for a day, a few dozen
-# pennies' worth. Fish is the common man's meat on every coast and river.
-category:grain   = 0.5
-category:fish    = 0.5
-category:grape   = 0.7
-category:meat    = 0.8
-category:cheese  = 0.8
-category:butter  = 0.9
-category:olives  = 1.0
-# Ale is what the smallfolk drink - coppers a tankard at any inn.
-category:beer    = 0.5
+# --- Bread and grain -------------------------------------------------------------------------
+name:bread       = 1.5 stags
+name:grain       = 1 stag
+name:wheat       = 1 stag
+name:barley      = 1 stag
+name:oats        = 1 stag
+category:grain   = 1 stag
 
-# --- Wine: the Reach and Dorne ship it everywhere, and it is never cheap ------------------
-category:wine    = 1.4
-# Arbor gold: the finest and dearest wine in Westeros. Dornish reds come close behind.
-name:arbor@wine  = 3.0
-name:dornish@wine = 2.0
+# --- The smallfolk's table: fish, roots and beans -------------------------------------------
+name:fish        = 1.5 stags
+category:fish    = 1.5 stags
+name:carrot      = 1 stag
+name:turnip      = 1 stag
+name:onion       = 1 stag
+name:cabbage     = 1 stag
+name:bean        = 1 stag
+name:pea         = 1 stag
+# A dragon's egg is no hen's egg: the game's own price.
+name:dragon egg  = 1
+name:egg         = 1 stag
+name:apple       = 1.5 stags
+name:pear        = 1.5 stags
+category:grape   = 1.5 stags
+category:olives  = 2 stags
 
-# --- Spice and salt: from the Free Cities and the Summer Isles ----------------------------
+# --- Dorne and the south: oranges and lemons are sweet in Sunspear, a treat in Winterfell ----
+name:orange      = 2.5 stags
+name:lemon       = 2.5 stags
+name:pomegranate = 3 stags
+name:fig         = 3 stags
+name:date        = 3 stags
+category:dates   = 3 stags
+
+# --- Meat, dairy and baking ------------------------------------------------------------------
+name:cheese      = 3 stags
+category:cheese  = 3 stags
+name:butter      = 3 stags
+category:butter  = 3 stags
+name:honey       = 4 stags
+name:sausage     = 3.5 stags
+name:bacon       = 3.5 stags
+name:ham         = 3.5 stags
+name:meat        = 3 stags
+category:meat    = 3 stags
+name:pie         = 4 stags
+
+# Any other food.
+food             = 2 stags
+
+# --- Drink: a cask -----------------------------------------------------------------------------
+# Ale is what everyone drinks; mead and cider a little dearer.
+name:ale         = 3 stags
+name:beer        = 3 stags
+category:beer    = 3 stags
+name:cider       = 3 stags
+name:mead        = 5 stags
+# Wine is shipped from the Reach and Dorne. Dornish reds are almost as prized as Arbor gold,
+# the finest and dearest wine in Westeros.
+name:arbor       = 120 stags
+name:dornish red = 40 stags
+name:dornish@wine = 40 stags
+name:sour red    = 40 stags
+category:wine    = 12 stags
+name:wine        = 12 stags
+
+# --- Salt and spice: from the Free Cities and the Summer Isles -------------------------------
 # Pepper, cloves and nutmeg are for lords' tables; saffron is worth more than gold.
-category:spice   = 2.5
-name:saffron     = 5.0
-name:pepper      = 2.0
-category:salt    = 1.4
-category:dates   = 1.5
-category:oil     = 1.0
+name:saffron     = 80 stags
+name:pepper      = 30 stags
+name:clove       = 30 stags
+name:nutmeg      = 30 stags
+name:cinnamon    = 30 stags
+category:spice   = 25 stags
+name:spice       = 25 stags
+name:salt        = 4 stags
+category:salt    = 4 stags
+category:oil     = 4 stags
 
-# --- Cloth, fur and finery -----------------------------------------------------------------
-category:wool    = 0.7
-category:flax    = 0.7
-category:cotton  = 1.0
-category:linen   = 0.9
-category:cloth   = 0.8
-# Silk and velvet come across the narrow sea; Myrish lace is a lady's prize.
-category:velvet  = 1.5
-name:myrish      = 1.5
-name:silk        = 1.5
+# --- Cloth, fur and finery --------------------------------------------------------------------
+# A bandage is a strip of linen.
+name:bandage     = 1 stag
+name:silk        = 40 stags
+name:lace        = 40 stags
+name:myrish      = 40 stags
+category:velvet  = 40 stags
+name:velvet      = 40 stags
+name:linen       = 10 stags
+category:linen   = 10 stags
+category:cloth   = 8 stags
+category:wool    = 3 stags
+category:flax    = 2 stags
+category:cotton  = 4 stags
 # Northern furs are wanted in every southern hall.
-category:fur     = 1.3
-category:hides   = 0.7
-category:leather = 0.8
-category:jewelry = 1.2
-category:silver  = 1.0
+category:fur     = 20 stags
+name:fur         = 20 stags
+category:hides   = 3 stags
+name:hide        = 3 stags
+category:leather = 6 stags
+name:leather     = 6 stags
 
-# --- Wood, clay and iron ---------------------------------------------------------------------
-category:hardwood = 0.7
-category:clay     = 0.6
-category:pottery  = 0.7
-category:tools    = 0.8
-category:iron     = 1.0
+# --- Metal, stone and craft -------------------------------------------------------------------
+name:silver ore  = 10 stags
+category:silver  = 10 stags
+category:jewelry = 120 stags
+name:marble      = 6 stags
+name:papyrus     = 3 stags
+name:parchment   = 3 stags
+category:iron    = 3 stags
+category:tools   = 12 stags
+category:hardwood = 2 stags
+category:clay    = 1 stag
+category:pottery = 3 stags
 
-# --- Beasts --------------------------------------------------------------------------------
-# A cow or a pig is a farmer's wealth, but it is still a matter of stags, not dragons.
-category:cow     = 0.5
-category:sheep   = 0.5
-category:hog     = 0.5
+# --- Beasts -----------------------------------------------------------------------------------
+# A cow is a farmer's wealth - but a matter of stags, not dragons.
+category:cow     = 10 stags
+name:cow         = 10 stags
+category:hog     = 5 stags
+name:pig         = 5 stags
+name:hog         = 5 stags
+category:sheep   = 3 stags
+name:sheep       = 3 stags
+name:goat        = 3 stags
+name:chicken     = 1 stag
+name:goose       = 1 stag
 
-# --- Gear that is beyond price -------------------------------------------------------------
+# Anything else for sale that no rule names: a tenth of the game's price.
+goods            = 0.1
+
+# --- Gear that is beyond price ----------------------------------------------------------------
 # Valyrian steel is not cut down: no house sells its sword, whatever the coin.
-gear:valyrian    = 1.0
+gear:valyrian    = 1

@@ -184,7 +184,7 @@ internal static class Mcm
 			{
 				f.SetValue(Cfg.S, v);
 				Cfg.Save();
-				if (f.Name.StartsWith("Armour") || f.Name.StartsWith("Weapon") || f.Name.StartsWith("Horse") || f.Name == "BookPrices" || f.Name == "BookGoods")
+				if (f.Name.StartsWith("Armour") || f.Name.StartsWith("Weapon") || f.Name.StartsWith("Horse") || f.Name == "BookPrices" || f.Name == "BookGoods" || f.Name == "CoinIsStar")
 				{
 					Prices.ApplyAll(report: false);
 				}

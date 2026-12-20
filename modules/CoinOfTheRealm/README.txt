@@ -1,4 +1,4 @@
-Coin of the Realm 1.3.0 - book money for Realm of Thrones
+Coin of the Realm 1.4.0 - book money for Realm of Thrones
 
 Denars become the coin of the Seven Kingdoms:
   8 copper pennies = 1 copper star
@@ -26,15 +26,20 @@ above a line is cut on a curve; cheap gear is unchanged and the dearest is cut m
   armour   a 30,000 coat of plate -> about 980 stags (4 dragons); the dearest about 2,000
   weapons  a 3,000 sword -> about 460; a 60,000 one -> about 1,780
   horses   riding horses unchanged; a 4,000 war horse -> about 2,600
+Prices are changed where things are bought and sold; the game's own item values are untouched.
 Valyrian steel is never cut. Loot sells for less too, so early money is harder to come by.
 
 FOOD, DRINK AND GOODS (prices.txt in this folder - edit it freely)
-  Cheap, as for smallfolk: grain and fish x0.5, ale x0.5, meat and cheese x0.8
-  Dear, shipped from afar: wine x1.4, salt x1.4, dates x1.5, silk/velvet/Myrish lace x1.5,
-    northern fur x1.3, spice x2.5
-  Dearest: Dornish red x2, Arbor gold x3, saffron x5 (worth more than gold)
-  Cheaper: wool, flax, hides, clay, pottery, timber, tools; livestock x0.5
-Town markets settle over a few days as supply and demand catch up.
+One game unit of food feeds twenty men for a day. A loaf is a penny or two, so a unit of plain
+food is a stag or two - against a soldier's pay of a stag or two a day. Book prices per unit:
+  bread 1.5, grain 1, fish 1.5, roots and beans 1, cheese/butter/meat 3, pie 4,
+  oranges and lemons 2.5, any other food 2
+  a cask: ale 3, mead 5, wine 12, Dornish red 40, Arbor gold 120
+  salt 4, spice 25, pepper 30, saffron 80; linen 10, silk and Myrish lace 40, fur 20
+  a cow 10, a pig 5, a sheep 3; anything else for sale a tenth of the game's price
+The town's supply and demand still move these up or down: Starfall short of bread asks more.
+Only what changes hands is changed - the game's own markets work as before.
+Valyrian steel and dragon eggs keep the game's price.
 
 PAY AND INCOME (Mod Options, "4. Book pay")
 Westeros pays on the old scale its coins come from: a levy a few pennies a day, a
@@ -46,10 +51,11 @@ man-at-arms a stag or two, a knight a handful. The game pays two to three times 
 Wages and income are cut alike, so every lord - you too - keeps the same size of host, while
 gear and goods cost far less against his purse. Lower income alone and armies shrink.
 Each cut shows as a "Coin of the Realm (book pay)" line in the game's tooltips. Ransoms are
-not changed. Changes in Mod Options apply at once; edits to
-prices.txt when a save loads.
-coin.log lists the gear before and after, every goods category with an example item, and
-any category no rule covers - send it if a price looks wrong.
+not changed.
+
+Changes in Mod Options apply at once; edits to prices.txt when a save loads. coin.log lists
+gear before and after, and every good with its category, its price before and after and the
+rule it got - send it if a price looks wrong.
 
 Numbers the game shows without the coin picture (the gold on the map bar, for one) stay a count of stags.
 Something not converting, or a picture missing? Send coin.log from this folder.

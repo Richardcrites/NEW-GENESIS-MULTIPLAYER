@@ -10,12 +10,15 @@ using TaleWorlds.ObjectSystem;
 
 namespace Coin;
 
-// Book prices for gear. In the books a palfrey sold for 750 stags and a plain, complete suit of
-// steel armour cost about 800 (Ashford, The Hedge Knight); the game's armour and weapons cost ten
-// to a hundred times that. Above a threshold each value is bent down on a curve:
-//   new = from * (old / from) ^ curve
-// so cheap gear is unchanged and the dearest is compressed most. Trade goods, food and animals
-// are left alone. The game's own values are kept, so a change in settings re-prices at once.
+// Book prices. The game's item values are left as they are - towns reckon their supply and
+// demand in them - and the price is changed where every sale is priced (the trade price model),
+// so the market behaves as before and only what changes hands is the books'.
+//
+// Gear: in The Hedge Knight a palfrey sells for 750 stags and a plain, complete suit of steel
+// costs about 800; the game asks ten to a hundred times that for armour. Above a threshold the
+// price is bent down: from * (value / from) ^ curve.
+// Goods, food and drink: prices.txt, mostly book prices per unit (one game unit of food feeds
+// twenty men for a day), which the town's supply and demand then move up or down.
 public static class Prices
 {
 	private enum Kind
@@ -26,45 +29,23 @@ public static class Prices
 		Horse
 	}
 
-	private static readonly ConditionalWeakTable<ItemObject, StrongBox<int>> Base = new ConditionalWeakTable<ItemObject, StrongBox<int>>();
+	private sealed class Cached
+	{
+		public int Version;
+		public float F;
+	}
 
-	private static MethodInfo _set;
+	private static readonly ConditionalWeakTable<ItemObject, Cached> Cache = new ConditionalWeakTable<ItemObject, Cached>();
 
-	private static bool _live;
+	private static int _version = 1;
+
+	private static Harmony _h;
+
+	private static readonly HashSet<MethodBase> Done = new HashSet<MethodBase>();
 
 	public static void Patch(Harmony h)
 	{
-		try
-		{
-			_set = typeof(ItemObject).GetProperty("Value")?.GetSetMethod(nonPublic: true);
-			MethodInfo m = AccessTools.Method(typeof(ItemObject), "DetermineValue");
-			if (m != null)
-			{
-				h.Patch(m, null, new HarmonyMethod(typeof(Prices), "DeterminePost"));
-			}
-			Cfg.Log("prices: " + ((_set != null) ? "ready" : "no Value setter - prices unchanged") + ((m == null) ? ", no DetermineValue" : ""));
-		}
-		catch (Exception ex)
-		{
-			Cfg.Log("prices patch: " + ex.Message);
-		}
-	}
-
-	// A crafted or re-valued item: the game has just worked out its own value.
-	public static void DeterminePost(ItemObject __instance)
-	{
-		if (!_live || _set == null)
-		{
-			return;
-		}
-		try
-		{
-			Base.Remove(__instance);
-			Apply(__instance);
-		}
-		catch
-		{
-		}
+		_h = h;
 	}
 
 	private static Kind KindOf(ItemObject it)
@@ -111,7 +92,7 @@ public static class Prices
 		return Math.Max(1, (int)Math.Round(r));
 	}
 
-	private static int Target(Kind k, int v)
+	private static int Curve(Kind k, int v)
 	{
 		Settings s = Cfg.S;
 		switch (k)
@@ -127,55 +108,75 @@ public static class Prices
 		}
 	}
 
-	private static void Apply(ItemObject it)
+	private static float Coins(float stags)
 	{
-		Kind k = KindOf(it);
-		int orig = Base.GetValue(it, (ItemObject x) => new StrongBox<int>(x.Value)).Value;
-		int v = orig;
-		bool on = (k == Kind.None) ? Cfg.S.BookGoods : Cfg.S.BookPrices;
-		if (on)
-		{
-			float? f = Rules.Factor(it, k != Kind.None);
-			v = f.HasValue ? Math.Max(1, (int)Math.Round((double)orig * (double)f.Value)) : Target(k, orig);
-		}
-		if (v != it.Value)
-		{
-			_set.Invoke(it, new object[1] { v });
-		}
+		return Cfg.S.CoinIsStar ? (stags * 7f) : stags;
 	}
 
-	// Price every item; at the start of each session and when a price setting changes.
-	public static void ApplyAll(bool report)
+	// What this item's price is multiplied by.
+	public static float Factor(ItemObject it)
 	{
-		if (_set == null)
+		if (it == null)
+		{
+			return 1f;
+		}
+		Cached c = Cache.GetOrCreateValue(it);
+		if (c.Version == _version)
+		{
+			return c.F;
+		}
+		float f = 1f;
+		try
+		{
+			int v = it.Value;
+			Kind k = KindOf(it);
+			bool on = (k == Kind.None) ? Cfg.S.BookGoods : Cfg.S.BookPrices;
+			if (on && v > 0)
+			{
+				Rules.Rule? r = Rules.For(it, k != Kind.None);
+				if (r.HasValue)
+				{
+					f = r.Value.Absolute ? (Coins(r.Value.V) / (float)v) : r.Value.V;
+				}
+				else if (k != Kind.None)
+				{
+					f = (float)Curve(k, v) / (float)v;
+				}
+			}
+		}
+		catch
+		{
+		}
+		c.F = f;
+		c.Version = _version;
+		return f;
+	}
+
+	public static void PricePost(EquipmentElement itemRosterElement, ref int __result)
+	{
+		if (__result <= 0)
 		{
 			return;
 		}
+		float f = Factor(itemRosterElement.Item);
+		if (Math.Abs(f - 1f) > 0.0001f)
+		{
+			__result = Math.Max(1, (int)Math.Round((double)__result * (double)f));
+		}
+	}
+
+	// At the start of each session (and when a price setting changes): read prices.txt, make
+	// sure the game's price model is patched, and log the prices for tuning.
+	public static void ApplyAll(bool report)
+	{
 		try
 		{
-			var all = MBObjectManager.Instance?.GetObjectTypeList<ItemObject>();
-			if (all == null)
-			{
-				return;
-			}
 			Rules.Load();
-			int n = 0;
-			foreach (ItemObject it in all)
-			{
-				try
-				{
-					Apply(it);
-					n++;
-				}
-				catch
-				{
-				}
-			}
-			_live = true;
-			Cfg.Log("prices: " + n + " items priced (" + (Cfg.S.BookPrices ? "book gear" : "game gear") + ", " + (Cfg.S.BookGoods ? "book goods" : "game goods") + ").");
+			_version++;
+			PatchModel();
 			if (report)
 			{
-				Report(all);
+				Report();
 			}
 		}
 		catch (Exception ex)
@@ -184,48 +185,69 @@ public static class Prices
 		}
 	}
 
-	// For tuning: what each kind of gear cost before and after, and every goods category.
-	private static void Report(IEnumerable<ItemObject> all)
+	private static void PatchModel()
 	{
-		List<string> bare = new List<string>();
-		foreach (IGrouping<string, ItemObject> g in from it in all
-			where KindOf(it) == Kind.None && it.ItemCategory != null
-			group it by it.ItemCategory.StringId into g
-			orderby g.Key
-			select g)
+		Type t = Campaign.Current?.Models?.TradeItemPriceFactorModel?.GetType();
+		if (_h == null || t == null)
 		{
-			ItemObject ex = g.First();
-			int was = Base.TryGetValue(ex, out StrongBox<int> b) ? b.Value : ex.Value;
-			Cfg.Log("  goods " + g.Key + ": " + g.Count() + " items, e.g. " + ex.Name?.ToString() + " " + was + " -> " + ex.Value + (Rules.HasCategory(g.Key) ? "" : "  (no rule)"));
-			if (!Rules.HasCategory(g.Key))
+			return;
+		}
+		MethodInfo m = AccessTools.Method(t, "GetPrice");
+		if (m == null)
+		{
+			Cfg.Log("prices: " + t.FullName + " has no GetPrice - prices unchanged.");
+		}
+		else if (Done.Add(m))
+		{
+			try
 			{
-				bare.Add(g.Key);
+				_h.Patch(m, null, new HarmonyMethod(typeof(Prices), "PricePost"));
+				Cfg.Log("prices: via " + m.DeclaringType.FullName);
+			}
+			catch (Exception ex)
+			{
+				Cfg.Log("prices: patch: " + ex.Message);
 			}
 		}
-		if (bare.Count > 0)
+	}
+
+	private static string Show(ItemObject it)
+	{
+		int v = it.Value;
+		return it.Name?.ToString() + " " + v + " -> " + Math.Max(1, (int)Math.Round((double)v * (double)Factor(it)));
+	}
+
+	// For tuning: gear before and after, and every good with its category and the rule it got.
+	private static void Report()
+	{
+		var all = MBObjectManager.Instance?.GetObjectTypeList<ItemObject>();
+		if (all == null)
 		{
-			Cfg.Log("  goods categories with no rule in prices.txt: " + string.Join(", ", bare));
+			return;
 		}
+		Cfg.Log("prices (" + (Cfg.S.BookPrices ? "book gear" : "game gear") + ", " + (Cfg.S.BookGoods ? "book goods" : "game goods") + "; before the town's supply and demand):");
 		foreach (Kind k in new Kind[3] { Kind.Armour, Kind.Weapon, Kind.Horse })
 		{
-			List<(ItemObject it, int was)> list = (from it in all
-				where KindOf(it) == k && Base.TryGetValue(it, out StrongBox<int> _)
-				select (it, Base.GetValue(it, (ItemObject x) => new StrongBox<int>(x.Value)).Value) into p
-				orderby p.Item2
-				select p).ToList();
-			if (list.Count == 0)
+			List<ItemObject> list = (from it in all
+				where KindOf(it) == k
+				orderby it.Value
+				select it).ToList();
+			if (list.Count != 0)
 			{
-				continue;
+				Cfg.Log("  " + k.ToString() + ": " + list.Count + " items. Cheapest " + Show(list[0]) + "; middle " + Show(list[list.Count / 2]) + "; dearest:");
+				foreach (ItemObject it2 in list.Skip(Math.Max(0, list.Count - 5)))
+				{
+					Cfg.Log("    " + Show(it2));
+				}
 			}
-			string Line((ItemObject it, int was) p)
-			{
-				return p.it.Name?.ToString() + " (" + p.it.ItemType.ToString() + ") " + p.was + " -> " + p.it.Value;
-			}
-			Cfg.Log("  " + k.ToString() + ": " + list.Count + " items. Cheapest " + Line(list[0]) + "; middle " + Line(list[list.Count / 2]) + "; dearest:");
-			foreach ((ItemObject, int) p in list.Skip(Math.Max(0, list.Count - 5)))
-			{
-				Cfg.Log("    " + Line(p));
-			}
+		}
+		foreach (ItemObject it3 in from it in all
+			where KindOf(it) == Kind.None && it.Value > 0 && (it.IsTradeGood || it.IsFood || it.IsAnimal)
+			orderby it.ItemCategory?.StringId, it.Value
+			select it)
+		{
+			Rules.Rule? r = Rules.For(it3, gear: false);
+			Cfg.Log("  goods [" + (it3.ItemCategory?.StringId ?? "-") + "] " + it3.StringId + ": " + Show(it3) + "  (" + (r.HasValue ? r.Value.From : "no rule") + ")");
 		}
 	}
 }

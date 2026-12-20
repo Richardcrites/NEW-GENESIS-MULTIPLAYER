@@ -9,7 +9,7 @@ Source for my Mount & Blade II: Bannerlord mods, built for **Bannerlord 1.5.7** 
 | Book Time | `src/BookTime` | 2.1.3 | MCM, Harmony |
 | Westeros Tourneys | `src/WesterosTourneys` | 1.0.1 | MCM; optional AI Influence |
 | Westeros Trades | `src/WesterosTrades` | 1.0.4 | MCM; optional AI Influence |
-| Coin of the Realm | `src/CoinOfTheRealm` | 1.3.0 | Harmony; optional MCM |
+| Coin of the Realm | `src/CoinOfTheRealm` | 1.4.0 | Harmony; optional MCM |
 
 `modules/<Mod>/` is each mod's module folder minus the DLL: `SubModule.xml`, Westeros Kings'
 `ModuleData` (item modifiers, and Banner Kings lifestyles under `ModuleData/BKData`, the only
@@ -44,15 +44,17 @@ are `modules/CoinOfTheRealm/GUI/Coins/*.png`, made by `assets/CoinOfTheRealm/too
 (see `CREDITS.txt`). Numbers shown on their own, such as the gold on the map bar, stay a count of
 stags.
 
-Book prices: the books put a palfrey at 750 stags and a plain, complete suit of steel at about
-800 (Ashford, *The Hedge Knight*), where the game asks ten to a hundred times that for armour.
-Armour, weapons and horses above a threshold are bent down on a curve,
-`new = from * (old / from) ^ curve` (defaults: armour 100 / 0.4, weapons 100 / 0.45, horses
-1000 / 0.7), when a session starts and for items valued later (smithing). Trade goods, food and
-animals are priced by `modules/CoinOfTheRealm/prices.txt` instead: rules by trade category, by a
-word in the name (optionally within one category), for gear by name (Valyrian steel is never
-cut), or by item id. Staples (grain, fish, ale) are halved; wine, salt, spice, silk and fur are
-dearer; Arbor gold and saffron dearest.
+Book prices: the game's item values are left alone (towns reckon supply and demand in them);
+the price is changed where every sale is priced, a postfix on the trade price model's
+`GetPrice`. Gear: the books put a palfrey at 750 stags and a plain, complete suit of steel at
+about 800 (Ashford, *The Hedge Knight*), where the game asks ten to a hundred times that for
+armour, so above a threshold the price is bent down, `from * (value / from) ^ curve` (defaults:
+armour 100 / 0.4, weapons 100 / 0.45, horses 1000 / 0.7). Goods, food and drink:
+`modules/CoinOfTheRealm/prices.txt`, mostly book prices per game unit ("1.5 stags" for bread:
+one unit of food feeds twenty men a day), matched by whole word in the name, trade category or
+item id, with defaults for any other food and goods; Valyrian steel keeps the game's price. The
+town's supply and demand still apply on top. The log lists gear samples and every good with its
+category, prices and the rule it got.
 
 Book pay: troop wages, hiring, upgrades and clan income are each multiplied by a setting
 (default 0.4), patched on whichever models the game is actually using (ROT may replace them) and
