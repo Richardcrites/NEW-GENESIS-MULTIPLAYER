@@ -12,6 +12,9 @@ using TaleWorlds.CampaignSystem.MapEvents;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.CampaignSystem.Conversation;
+using TaleWorlds.CampaignSystem.GameState;
+using Helpers;
 using TaleWorlds.Localization;
 using TaleWorlds.MountAndBlade;
 
@@ -68,6 +71,7 @@ public class Follow : WkSystem
 			return;
 		}
 		_hidden = false;
+		LeaveMenu();
 		try
 		{
 			MobileParty mainParty = MobileParty.MainParty;
@@ -131,7 +135,181 @@ public class Follow : WkSystem
 			_ignoreT = 1f;
 			me.IgnoreByOtherPartiesTill(CampaignTime.HoursFromNow(1f));
 		}
+		OpenMenu();
 		return true;
+	}
+
+	// ---- Service menu: while you ride in his company you sit in a menu, as an enlisted man
+	// does, and the days pass on the road with him. ----
+	private const string MenuId = "wk_company";
+
+	private double _peekUntil = -1.0;
+
+	private static bool MenuOpen => Campaign.Current?.CurrentMenuContext?.GameMenu?.StringId == MenuId;
+
+	private void OpenMenu()
+	{
+		if (!Cfg.S.CompanyMenu || !_hidden || W.Hours < _peekUntil || Campaign.Current.CurrentMenuContext != null)
+		{
+			return;
+		}
+		if (Campaign.Current.ConversationManager?.IsConversationInProgress ?? false)
+		{
+			return;
+		}
+		try
+		{
+			GameMenu.ActivateGameMenu(MenuId);
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("company menu open: " + ex.Message);
+		}
+	}
+
+	private static void LeaveMenu()
+	{
+		try
+		{
+			if (MenuOpen)
+			{
+				GameMenu.ExitToLast();
+			}
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("company menu close: " + ex.Message);
+		}
+	}
+
+	private void AddCompanyMenu(CampaignGameStarter st)
+	{
+		st.AddWaitGameMenu(MenuId, "{=!}{WK_COMPANY_TEXT}", delegate(MenuCallbackArgs a)
+		{
+			MenuText();
+			a.MenuContext.GameMenu.StartWait();
+			try
+			{
+				Campaign.Current.SetTimeControlModeLock(isLocked: false);
+				Campaign.Current.TimeControlMode = CampaignTimeControlMode.StoppablePlay;
+			}
+			catch
+			{
+			}
+		}, (MenuCallbackArgs a) => true, null, delegate(MenuCallbackArgs a, CampaignTime dt)
+		{
+			if (!_hidden || !St.Riding || St.Away)
+			{
+				LeaveMenu();
+				return;
+			}
+			MenuText();
+		}, GameMenu.MenuAndOptionType.WaitMenuHideProgressAndHoursOption);
+		st.AddGameMenuOption(MenuId, "wk_company_talk", "{=!}{WK_COMPANY_TALK}", delegate(MenuCallbackArgs a)
+		{
+			a.optionLeaveType = GameMenuOption.LeaveType.Conversation;
+			MBTextManager.SetTextVariable("WK_COMPANY_TALK", string.Concat("Speak with ", Knight?.Name));
+			return Knight != null && KParty != null;
+		}, delegate
+		{
+			try
+			{
+				CampaignMapConversation.OpenConversation(new ConversationCharacterData(CharacterObject.PlayerCharacter, PartyBase.MainParty), new ConversationCharacterData(Knight.CharacterObject, KParty.Party));
+			}
+			catch (Exception ex)
+			{
+				Cfg.Log("company talk: " + ex.Message);
+			}
+		});
+		st.AddGameMenuOption(MenuId, "wk_company_party", "{=!}Look over your men", delegate(MenuCallbackArgs a)
+		{
+			a.optionLeaveType = GameMenuOption.LeaveType.TroopSelection;
+			return true;
+		}, delegate
+		{
+			PartyScreenHelper.OpenScreenAsNormal();
+		});
+		st.AddGameMenuOption(MenuId, "wk_company_gear", "{=!}See to your gear", delegate(MenuCallbackArgs a)
+		{
+			a.optionLeaveType = GameMenuOption.LeaveType.Trade;
+			return true;
+		}, delegate
+		{
+			InventoryScreenHelper.OpenScreenAsInventory();
+		});
+		st.AddGameMenuOption(MenuId, "wk_company_map", "{=!}Look at the map (an hour)", delegate(MenuCallbackArgs a)
+		{
+			a.optionLeaveType = GameMenuOption.LeaveType.Wait;
+			return true;
+		}, delegate
+		{
+			_peekUntil = W.Hours + 1.0;
+			LeaveMenu();
+		});
+		st.AddGameMenuOption(MenuId, "wk_company_out", "{=!}{WK_COMPANY_OUT}", delegate(MenuCallbackArgs a)
+		{
+			a.optionLeaveType = GameMenuOption.LeaveType.Leave;
+			MBTextManager.SetTextVariable("WK_COMPANY_OUT", string.Concat("Ride out of ", Knight?.Name, "'s company for a while"));
+			return true;
+		}, delegate
+		{
+			Hero k = Knight;
+			Show();
+			GoAway(string.Concat("You ride out of ", k?.Name, "'s company on your own. Ride up to him to fall back in."));
+		});
+		st.AddGameMenuOption(MenuId, "wk_company_leave", "{=!}{WK_COMPANY_LEAVE}", delegate(MenuCallbackArgs a)
+		{
+			a.optionLeaveType = GameMenuOption.LeaveType.Leave;
+			MBTextManager.SetTextVariable("WK_COMPANY_LEAVE", string.Concat("Leave ", Knight?.Name, "'s service"));
+			return true;
+		}, delegate
+		{
+			Hero k = Knight;
+			Stop(string.Concat("You take your leave of ", k?.Name, " and ride your own road."));
+		}, isLeave: true);
+	}
+
+	private void MenuText()
+	{
+		Hero k = Knight;
+		MobileParty kp = KParty;
+		if (k == null || kp == null)
+		{
+			MBTextManager.SetTextVariable("WK_COMPANY_TEXT", "{=!}You ride on.");
+			return;
+		}
+		string where;
+		if (kp.SiegeEvent != null && kp.SiegeEvent.BesiegedSettlement != null)
+		{
+			where = string.Concat("He holds the siege lines before ", kp.SiegeEvent.BesiegedSettlement.Name, ".");
+		}
+		else if (kp.TargetSettlement != null)
+		{
+			where = string.Concat("The column is bound for ", kp.TargetSettlement.Name, ".");
+		}
+		else if (kp.TargetParty != null && kp.TargetParty != kp)
+		{
+			where = string.Concat("He rides after ", kp.TargetParty.Name, ".");
+		}
+		else
+		{
+			where = "The column keeps to the road.";
+		}
+		string army = string.Empty;
+		try
+		{
+			if (kp.Army != null)
+			{
+				army = (kp.Army.LeaderParty == kp) ? string.Concat("\n\nHe leads ", kp.Army.Name, ".") : string.Concat("\n\nHe marches in ", kp.Army.Name, ", under ", kp.Army.LeaderParty?.LeaderHero?.Name, ".");
+			}
+		}
+		catch
+		{
+		}
+		int days = (St.Since < 0.0) ? 0 : (int)((W.Hours - St.Since) / 24.0);
+		int men = MobileParty.MainParty?.MemberRoster?.TotalManCount ?? 0;
+		string text = string.Concat("You ride in the company of ", k.Name, ", your banner folded into his. ", where, army, "\n\nHis men: ", kp.MemberRoster.TotalManCount, ". Yours: ", men, ".\nDays in his service: ", days, ".\n\nWhen he fights, you will be called to his side.");
+		MBTextManager.SetTextVariable("WK_COMPANY_TEXT", text);
 	}
 
 	public override void LoadState(string json)
@@ -465,6 +643,14 @@ public class Follow : WkSystem
 		AddSideOption(st, "join_encounter", "wk_squire_join", siege: false);
 		AddSideOption(st, "join_siege_event", "wk_squire_join_siege", siege: true);
 		AddSideOption(st, "join_sally_out", "wk_squire_join_sally", siege: true);
+		try
+		{
+			AddCompanyMenu(st);
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("company menu: " + ex.Message);
+		}
 	}
 
 	private void AddSideOption(CampaignGameStarter st, string menu, string id, bool siege)

@@ -504,6 +504,8 @@ public class Settings
 
 	public bool FollowInCompany = true;
 
+	public bool CompanyMenu = true;
+
 	public bool FollowEnterSettlements = true;
 
 	public bool FollowJoinBattles = true;
