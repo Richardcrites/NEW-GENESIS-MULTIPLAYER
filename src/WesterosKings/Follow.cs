@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TaleWorlds.Core;
+using TaleWorlds.CampaignSystem.GameMenus;
+using TaleWorlds.CampaignSystem.CampaignBehaviors;
+using System.Reflection;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Encounters;
@@ -451,6 +455,95 @@ public class Follow : WkSystem
 			return me.TargetSettlement == _orderedSettlement && (me.DefaultBehavior == AiBehavior.GoToSettlement || me.DefaultBehavior == AiBehavior.Hold);
 		}
 		return true;
+	}
+
+	// The game lets you join a battle only on the side whose foe your own house is at war with,
+	// so a squire of a house at peace is offered nothing but "Don't get involved". These options
+	// put you on your knight's side, through the game's own join actions.
+	public override void Session(CampaignGameStarter st)
+	{
+		AddSideOption(st, "join_encounter", "wk_squire_join", siege: false);
+		AddSideOption(st, "join_siege_event", "wk_squire_join_siege", siege: true);
+		AddSideOption(st, "join_sally_out", "wk_squire_join_sally", siege: true);
+	}
+
+	private void AddSideOption(CampaignGameStarter st, string menu, string id, bool siege)
+	{
+		try
+		{
+			st.AddGameMenuOption(menu, id, "{=!}{WK_SQUIRE_SIDE}", delegate(MenuCallbackArgs a)
+			{
+				BattleSideEnum? side = KnightSide();
+				if (!side.HasValue)
+				{
+					return false;
+				}
+				a.optionLeaveType = GameMenuOption.LeaveType.HostileAction;
+				MBTextManager.SetTextVariable("WK_SQUIRE_SIDE", string.Concat("Fight at ", Knight.Name, "'s side"));
+				return true;
+			}, delegate(MenuCallbackArgs a)
+			{
+				JoinSide(a, siege);
+			}, isLeave: false, 0);
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("squire join menu " + menu + ": " + ex.Message);
+		}
+	}
+
+	// Which side of the battle you have come upon your knight is on, if he is in it.
+	private BattleSideEnum? KnightSide()
+	{
+		if (!St.Riding || !Cfg.S.FollowJoinBattles)
+		{
+			return null;
+		}
+		MobileParty kp = KParty;
+		MapEvent ev = PlayerEncounter.EncounteredBattle;
+		if (kp == null || ev == null || kp.MapEvent != ev || kp.MapEventSide == null)
+		{
+			return null;
+		}
+		return kp.MapEventSide.MissionSide;
+	}
+
+	private void JoinSide(MenuCallbackArgs a, bool siege)
+	{
+		BattleSideEnum? side = KnightSide();
+		if (!side.HasValue)
+		{
+			Cfg.Say("The fight is over.");
+			return;
+		}
+		Show();
+		string name = siege ? ((side.Value == BattleSideEnum.Attacker) ? "game_menu_join_siege_event_on_consequence" : "game_menu_join_siege_event_on_defender_side_on_consequence") : ((side.Value == BattleSideEnum.Attacker) ? "game_menu_join_encounter_help_attackers_on_consequence" : "game_menu_join_encounter_help_defenders_on_consequence");
+		try
+		{
+			EncounterGameMenuBehavior b = Campaign.Current.GetCampaignBehavior<EncounterGameMenuBehavior>();
+			MethodInfo m = (b == null) ? null : typeof(EncounterGameMenuBehavior).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+			if (m != null)
+			{
+				m.Invoke(b, new object[1] { a });
+				Cfg.Log(string.Concat("Squire joins the battle at ", Knight.Name, "'s side (", side.Value, ")."));
+				return;
+			}
+			Cfg.Log("squire join: no " + name + " - joining directly.");
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("squire join (" + name + "): " + (ex.InnerException ?? ex).Message);
+		}
+		try
+		{
+			PlayerEncounter.JoinBattle(side.Value);
+			GameMenu.SwitchToMenu("encounter");
+		}
+		catch (Exception ex2)
+		{
+			Cfg.Log("squire join direct: " + ex2.Message);
+			Cfg.Say("The game wouldn't let you into this fight.");
+		}
 	}
 
 	public override void Register()
