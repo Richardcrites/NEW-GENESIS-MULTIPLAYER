@@ -502,6 +502,8 @@ public class Settings
 
 	public float MinHoursBetweenPrompts = 4f;
 
+	public bool FollowInCompany = true;
+
 	public bool FollowEnterSettlements = true;
 
 	public bool FollowJoinBattles = true;

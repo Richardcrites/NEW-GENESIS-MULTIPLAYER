@@ -69,6 +69,7 @@ internal static class Mcm
 		B("1. Squire & knighthood", "SparInLessons", "Your knight spars with you in lessons", "A real bout; no one is hurt."),
 		N("1. Squire & knighthood", "CampXpPerHour", "XP per hour of drill while his company rests", 0f, 200f, string.Empty),
 		N("1. Squire & knighthood", "DailySquireXp", "Daily XP riding with your knight", 0f, 200f, string.Empty),
+		B("2. Riding with your knight", "FollowInCompany", "Ride inside his company (enlisted)", "Your party travels hidden inside his: where he rides, into an army with him, at his side when he fights. Give your own order on the map to ride out; ride up to him to fall back in. Off: you ride beside him as your own party."),
 		B("2. Riding with your knight", "FollowEnterSettlements", "Ride into towns and castles with him", string.Empty),
 		B("2. Riding with your knight", "FollowJoinBattles", "Called to his side when he fights", "The game's own join-battle menu."),
 		N("2. Riding with your knight", "FollowJoinDistance", "How close to join his fight", 2f, 30f, string.Empty),

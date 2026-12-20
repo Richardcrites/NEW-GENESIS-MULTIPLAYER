@@ -43,9 +43,84 @@ public class Follow : WkSystem
 
 	public MobileParty KParty => PartyOf(Knight);
 
+	// In his company: your party rides hidden inside the knight's - where he goes, into an
+	// army with him, at his side when he fights. Off: you ride beside him as your own party.
+	private bool _hidden;
+
+	private float _ignoreT;
+
 	public override object SaveState()
 	{
+		Show();
 		return St;
+	}
+
+	private void Show()
+	{
+		if (!_hidden)
+		{
+			return;
+		}
+		_hidden = false;
+		try
+		{
+			MobileParty mainParty = MobileParty.MainParty;
+			if (mainParty != null)
+			{
+				mainParty.IsVisible = true;
+				mainParty.IgnoreByOtherPartiesTill(CampaignTime.Now);
+			}
+		}
+		catch (Exception ex)
+		{
+			Cfg.Log("company show: " + ex.Message);
+		}
+	}
+
+	// True when your party is riding inside his company this tick.
+	private bool InCompany(float dt)
+	{
+		MobileParty kp = KParty;
+		MobileParty me = MobileParty.MainParty;
+		if (kp == null || me == null || Busy() || me.CurrentSettlement != null || kp.CurrentSettlement != null || me.SiegeEvent != null)
+		{
+			Show();
+			return false;
+		}
+		try
+		{
+			if (kp.IsCurrentlyAtSea || me.IsCurrentlyAtSea)
+			{
+				Show();
+				return false;
+			}
+		}
+		catch
+		{
+		}
+		// You gave your own order on the map: you ride out of his company.
+		if (_hidden && me.DefaultBehavior != AiBehavior.Hold)
+		{
+			Show();
+			GoAway(string.Concat("You ride out of ", Knight.Name, "'s company on your own. Ride up to him to fall back in."));
+			return true;
+		}
+		me.Position = kp.Position;
+		if (!_hidden)
+		{
+			me.SetMoveModeHold();
+			me.IsVisible = false;
+			_hidden = true;
+			_ordered = null;
+			_ignoreT = 0f;
+			Cfg.Log(string.Concat("In ", Knight.Name, "'s company."));
+		}
+		if ((_ignoreT -= dt) <= 0f)
+		{
+			_ignoreT = 1f;
+			me.IgnoreByOtherPartiesTill(CampaignTime.HoursFromNow(1f));
+		}
+		return true;
 	}
 
 	public override void LoadState(string json)
@@ -197,6 +272,7 @@ public class Follow : WkSystem
 
 	public void Stop(string why)
 	{
+		Show();
 		if (St.Riding)
 		{
 			Hero hero = W.H(St.KnightId);
@@ -219,6 +295,7 @@ public class Follow : WkSystem
 
 	private void GoAway(string why)
 	{
+		Show();
 		if (!St.Away)
 		{
 			St.Away = true;
@@ -252,6 +329,25 @@ public class Follow : WkSystem
 
 	public override void Tick(float dt)
 	{
+		if (St.Riding && !St.Away && Cfg.S.FollowInCompany)
+		{
+			try
+			{
+				if (InCompany(dt))
+				{
+					return;
+				}
+			}
+			catch (Exception ex)
+			{
+				Cfg.Log("company: " + ex.Message);
+				Show();
+			}
+		}
+		else
+		{
+			Show();
+		}
 		if (!St.Riding || (_t += dt) < 0.25f)
 		{
 			return;
@@ -403,6 +499,7 @@ public class Follow : WkSystem
 
 	private void JoinFight(MapEvent ev)
 	{
+		Show();
 		MobileParty kParty = KParty;
 		if (kParty == null || kParty.MapEvent == null)
 		{
