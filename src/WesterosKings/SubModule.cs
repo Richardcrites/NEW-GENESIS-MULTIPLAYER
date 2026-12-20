@@ -8,7 +8,7 @@ namespace WesterosKings;
 
 public class SubModule : MBSubModuleBase
 {
-	public const string Version = "2.10.16";
+	public const string Version = "2.10.17";
 
 	private static bool _installed;
 
@@ -17,6 +17,7 @@ public class SubModule : MBSubModuleBase
 		base.OnSubModuleLoad();
 		Cfg.Load();
 		Cfg.Log("Westeros Kings " + Version + " loaded.");
+		HorseCoats.Patch(new Harmony("westeroskings.horsecoats"));
 	}
 
 	protected override void OnBeforeInitialModuleScreenSetAsRoot()

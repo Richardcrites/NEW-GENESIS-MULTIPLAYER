@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>WesterosKings</AssemblyName>
     <RootNamespace>WesterosKings</RootNamespace>
-    <Version>2.10.16</Version>
+    <Version>2.10.17</Version>
     <!-- Banner Kings is built for .NET Framework 4.8. -->
     <TargetFramework>net48</TargetFramework>
   </PropertyGroup>

@@ -120,6 +120,7 @@ internal static class Mcm
 		B("6. AI Influence", "RoadTalkKey", "Talk key in scenes", "Key name, e.g. T."),
 		B("6. AI Influence", "JournalKey", "Journal key (on the map)", "Opens your journal: knightly standing, reflections, your true parent. Key name, e.g. F7. Empty = none."),
 		B("6. AI Influence", "RoadTalkNeedsAlt", "Talk key needs Alt", string.Empty),
+		B("7. Pacing & general", "RestoreHorseCoats", "Horses keep their own coats", "The Horses mod leaves every horse of a kind in one coat. This puts back each horse's coats from the game's files; the Horses mod's own coloured horses keep theirs."),
 		B("7. Pacing & general", "Whistle", "Whistle for your horse", "On foot in a fight, press the key and the last horse you rode comes to you, if it lives and no one else has it."),
 		B("7. Pacing & general", "WhistleKey", "Whistle key", "A key name: H, J, P, F7... (Horses' own whistle is on P.)"),
 		B("7. Pacing & general", "KeepStolenHorses", "Keep horses taken in battle", "Mount an enemy's horse in a field battle and it is yours: if you ride it off the field, or you win and it is still alive."),

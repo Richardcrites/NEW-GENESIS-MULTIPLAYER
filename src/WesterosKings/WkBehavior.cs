@@ -91,6 +91,7 @@ public class WkBehavior : CampaignBehaviorBase
 			BkLifestyles.RenamePerks();
 			BkStarts.Apply();
 			RaceOrderCheck();
+			HorseCoats.Restore("session");
 			Cfg.Log("Session: " + string.Join(", ", Systems.Select((WkSystem s) => s.Name + ((!s.Enabled) ? " (off)" : string.Empty))) + ". Mods: " + Mods.Summary());
 		});
 		CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, delegate
@@ -112,6 +113,7 @@ public class WkBehavior : CampaignBehaviorBase
 			}
 			Scheduler.Ambient = false;
 			RefreshNotes();
+			HorseCoats.Restore("hour");
 		});
 		CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, delegate
 		{
