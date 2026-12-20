@@ -237,6 +237,7 @@ public class PriceBehavior : CampaignBehaviorBase
 		CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, delegate
 		{
 			Prices.ApplyAll(report: true);
+			Pay.PatchModels();
 		});
 	}
 

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>CoinOfTheRealm</AssemblyName>
     <RootNamespace>Coin</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Web.Extensions" />

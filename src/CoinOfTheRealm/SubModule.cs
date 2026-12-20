@@ -7,7 +7,7 @@ namespace Coin;
 
 public class SubModule : MBSubModuleBase
 {
-	public const string Version = "1.2.0";
+	public const string Version = "1.3.0";
 
 	private static bool _installed;
 
@@ -19,6 +19,7 @@ public class SubModule : MBSubModuleBase
 		Harmony h = new Harmony("coinoftherealm");
 		Patches.Install(h);
 		Prices.Patch(h);
+		Pay.Init(h);
 	}
 
 	protected override void OnBeforeInitialModuleScreenSetAsRoot()

@@ -1,4 +1,4 @@
-Coin of the Realm 1.2.0 - book money for Realm of Thrones
+Coin of the Realm 1.3.0 - book money for Realm of Thrones
 
 Denars become the coin of the Seven Kingdoms:
   8 copper pennies = 1 copper star
@@ -34,8 +34,19 @@ FOOD, DRINK AND GOODS (prices.txt in this folder - edit it freely)
     northern fur x1.3, spice x2.5
   Dearest: Dornish red x2, Arbor gold x3, saffron x5 (worth more than gold)
   Cheaper: wool, flax, hides, clay, pottery, timber, tools; livestock x0.5
-Town markets settle over a few days as supply and demand catch up. Wages, recruiting,
-ransoms and income are not changed. Changes in Mod Options apply at once; edits to
+Town markets settle over a few days as supply and demand catch up.
+
+PAY AND INCOME (Mod Options, "4. Book pay")
+Westeros pays on the old scale its coins come from: a levy a few pennies a day, a
+man-at-arms a stag or two, a knight a handful. The game pays two to three times that.
+  Troop wages      x0.4  (a party the game pays 250 a day costs 100 stags; garrisons too)
+  Hiring troops    x0.4
+  Upgrading troops x0.4
+  Clan income      x0.4  (taxes, tariffs, workshops, caravans, mercenary pay, kingdom purse)
+Wages and income are cut alike, so every lord - you too - keeps the same size of host, while
+gear and goods cost far less against his purse. Lower income alone and armies shrink.
+Each cut shows as a "Coin of the Realm (book pay)" line in the game's tooltips. Ransoms are
+not changed. Changes in Mod Options apply at once; edits to
 prices.txt when a save loads.
 coin.log lists the gear before and after, every goods category with an example item, and
 any category no rule covers - send it if a price looks wrong.

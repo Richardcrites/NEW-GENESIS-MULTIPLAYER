@@ -28,6 +28,17 @@ public class Settings
 	// Goods, food and drink priced by prices.txt.
 	public bool BookGoods = true;
 
+	// Book pay: each is a multiple of the game's figure.
+	public bool BookPay = true;
+
+	public float WageFactor = 0.4f;
+
+	public float RecruitFactor = 0.4f;
+
+	public float UpgradeFactor = 0.4f;
+
+	public float IncomeFactor = 0.4f;
+
 	public int ArmourFrom = 100;
 
 	public float ArmourCurve = 0.4f;
