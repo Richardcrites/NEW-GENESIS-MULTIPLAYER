@@ -49,6 +49,8 @@ public class Follow : WkSystem
 
 	private float _ignoreT;
 
+	private bool _inLogged;
+
 	public override object SaveState()
 	{
 		Show();
@@ -113,7 +115,12 @@ public class Follow : WkSystem
 			_hidden = true;
 			_ordered = null;
 			_ignoreT = 0f;
-			Cfg.Log(string.Concat("In ", Knight.Name, "'s company."));
+			if (!_inLogged)
+			{
+				_inLogged = true;
+				Cfg.Log(string.Concat("In ", Knight.Name, "'s company."));
+				Cfg.Say(string.Concat("You ride inside ", Knight.Name, "'s company now - your banner folded into his. Give your own order on the map to ride out."));
+			}
 		}
 		if ((_ignoreT -= dt) <= 0f)
 		{
@@ -273,6 +280,7 @@ public class Follow : WkSystem
 	public void Stop(string why)
 	{
 		Show();
+		_inLogged = false;
 		if (St.Riding)
 		{
 			Hero hero = W.H(St.KnightId);
@@ -296,6 +304,7 @@ public class Follow : WkSystem
 	private void GoAway(string why)
 	{
 		Show();
+		_inLogged = false;
 		if (!St.Away)
 		{
 			St.Away = true;
@@ -329,6 +338,23 @@ public class Follow : WkSystem
 
 	public override void Tick(float dt)
 	{
+		// A battle he joins after it began fires no start event: look for it every tick.
+		if (St.Riding && !St.Away)
+		{
+			try
+			{
+				MobileParty kp0 = KParty;
+				MapEvent ev0 = kp0?.MapEvent;
+				if (ev0 != null && !_asked.Contains(ev0) && MobileParty.MainParty?.MapEvent == null && Mission.Current == null && PlayerEncounter.Current == null)
+				{
+					OnFight(ev0);
+				}
+			}
+			catch (Exception ex0)
+			{
+				Cfg.Log("follow fight poll: " + ex0.Message);
+			}
+		}
 		if (St.Riding && !St.Away && Cfg.S.FollowInCompany)
 		{
 			try

@@ -8,7 +8,7 @@ namespace WesterosKings;
 
 public class SubModule : MBSubModuleBase
 {
-	public const string Version = "2.10.14";
+	public const string Version = "2.10.15";
 
 	private static bool _installed;
 
