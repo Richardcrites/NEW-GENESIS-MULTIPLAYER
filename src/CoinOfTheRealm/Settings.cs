@@ -1,0 +1,24 @@
+namespace Coin;
+
+public class Settings
+{
+	public int SettingsVersion = 1;
+
+	// What one of the game's coins is worth. false: a silver stag (210 to the dragon). true: a copper star (1470 to the dragon).
+	public bool CoinIsStar = false;
+
+	// Sums of at least this many coins are told in dragons (and moons) as well.
+	public int BreakdownFrom = 210;
+
+	// Count silver moons (7 stags, 30 to the dragon) between dragons and stags.
+	public bool ShowMoons = false;
+
+	// Show the coin pictures in text; off, the coins are named in words.
+	public bool UseIcons = true;
+
+	// Replace the game's coin picture with a stag (or star).
+	public bool SwapCoinIcon = true;
+
+	// "denars" with no sum before it reads "coin".
+	public bool RenameDenars = true;
+}

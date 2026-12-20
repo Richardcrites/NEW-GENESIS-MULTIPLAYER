@@ -25,6 +25,13 @@ def star_mask(size, points=7):
     d.polygon(pts, fill=255)
     return m
 
+def moon_mask(size):
+    m = Image.new('L', (size, size), 0)
+    d = ImageDraw.Draw(m)
+    d.ellipse((size * 0.08, size * 0.08, size * 0.92, size * 0.92), fill=255)
+    d.ellipse((size * 0.30, size * 0.02, size * 1.06, size * 0.78), fill=0)
+    return m
+
 def radial(size, inner, outer, cx=0.38, cy=0.32):
     im = Image.new('RGB', (size, size))
     px = im.load()
@@ -80,6 +87,7 @@ COPPER = ((250, 190, 150), (205, 120, 70), (150, 78, 40), (98, 48, 22))
 coins = {
     'gold_dragon': coin(GOLD, emblem_mask(f'{SRC}/lorc_hydra.svg', S)),
     'silver_stag': coin(SILVER, emblem_mask(f'{SRC}/lorc_stag-head.svg', S)),
+    'silver_moon': coin(SILVER, moon_mask(S), 0.55),
     'copper_star': coin(COPPER, star_mask(S), 0.5),
 }
 for name, im in coins.items():
@@ -87,7 +95,7 @@ for name, im in coins.items():
         im.resize((px, px), Image.LANCZOS).save(f'{OUT}/{name}_{px}.png')
 
 # preview sheet: big, then the sizes a game UI uses, on dark and light backgrounds
-sheet = Image.new('RGBA', (3 * 276 + 20, 256 + 120), (40, 36, 32, 255))
+sheet = Image.new('RGBA', (len(coins) * 276 + 20, 256 + 120), (40, 36, 32, 255))
 for i, (name, im) in enumerate(coins.items()):
     sheet.alpha_composite(im.resize((256, 256), Image.LANCZOS), (20 + i * 276, 10))
     x = 20 + i * 276

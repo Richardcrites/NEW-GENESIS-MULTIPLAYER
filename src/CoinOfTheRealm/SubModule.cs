@@ -1,0 +1,37 @@
+using HarmonyLib;
+using TaleWorlds.Core;
+using TaleWorlds.MountAndBlade;
+
+namespace Coin;
+
+public class SubModule : MBSubModuleBase
+{
+	public const string Version = "1.0.0";
+
+	private static bool _installed;
+
+	protected override void OnSubModuleLoad()
+	{
+		base.OnSubModuleLoad();
+		Cfg.Load();
+		Cfg.Log("Coin of the Realm " + Version + " loaded.");
+		Patches.Install(new Harmony("coinoftherealm"));
+	}
+
+	protected override void OnBeforeInitialModuleScreenSetAsRoot()
+	{
+		base.OnBeforeInitialModuleScreenSetAsRoot();
+		if (!_installed)
+		{
+			_installed = true;
+			Mcm.Register();
+		}
+		Sprites.Apply();
+	}
+
+	protected override void OnGameStart(Game game, IGameStarter starter)
+	{
+		base.OnGameStart(game, starter);
+		Sprites.Apply();
+	}
+}

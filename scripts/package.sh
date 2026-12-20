@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-MODS=(WesterosKings BookTime WesterosTourneys WesterosTrades)
+MODS=(WesterosKings BookTime WesterosTourneys WesterosTrades CoinOfTheRealm)
 
 dotnet build BannerlordMods.sln -c Release -nologo -v quiet
 

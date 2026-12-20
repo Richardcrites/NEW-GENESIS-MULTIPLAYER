@@ -1,0 +1,13 @@
+Coin of the Realm - icon credits
+
+The coin faces are drawn by tools/make_coins.py (rim, beading, metal, the seven-pointed
+star). The emblems on two of them come from game-icons.net, licensed CC BY 3.0
+(https://creativecommons.org/licenses/by/3.0/):
+
+  gold_dragon - "Hydra" by Lorc (http://lorcblog.blogspot.com), via https://game-icons.net
+  silver_stag - "Stag head" by Lorc (http://lorcblog.blogspot.com), via https://game-icons.net
+
+Changes: background removed, embossed onto a struck coin face, recoloured.
+copper_star - original (seven-pointed star of the Faith), no attribution needed.
+
+Regenerate: python3 tools/make_coins.py tools/src icons   (needs cairosvg and Pillow)

@@ -9,6 +9,7 @@ Source for my Mount & Blade II: Bannerlord mods, built for **Bannerlord 1.5.7** 
 | Book Time | `src/BookTime` | 2.1.3 | MCM, Harmony |
 | Westeros Tourneys | `src/WesterosTourneys` | 1.0.1 | MCM; optional AI Influence |
 | Westeros Trades | `src/WesterosTrades` | 1.0.4 | MCM; optional AI Influence |
+| Coin of the Realm | `src/CoinOfTheRealm` | 1.0.0 | Harmony; optional MCM |
 
 `modules/<Mod>/` is each mod's module folder minus the DLL: `SubModule.xml`, Westeros Kings'
 `ModuleData` (item modifiers, and Banner Kings lifestyles under `ModuleData/BKData`, the only
@@ -33,10 +34,20 @@ captivity and close family. Both can be switched off in MCM under "8b. AI Influe
 
 To add or change a character, edit the file: a line `== Name / Other name ==`, then the text.
 
+## Coin of the Realm
+
+Book money in place of denars. One of the game's coins is a silver stag (or, in MCM, a copper
+star); sums are told in gold dragons and stags, optionally with silver moons
+(8 pennies = 1 star, 7 stars = 1 stag, 7 stags = 1 moon, 30 moons = 210 stags = 1 dragon).
+It rewrites game text: a sum followed by the coin picture or the word denars. The coin pictures
+are `modules/CoinOfTheRealm/GUI/Coins/*.png`, made by `assets/CoinOfTheRealm/tools/make_coins.py`
+(see `CREDITS.txt`). Numbers shown on their own, such as the gold on the map bar, stay a count of
+stags. Prices are not changed.
+
 ## Installing
 
 `scripts/package.sh` builds every mod and writes `dist/WesterosMods-<date>.zip`, holding
-`Modules/<Mod>/...` for all four. Unzip it into the Bannerlord folder. Settings files are not
+`Modules/<Mod>/...` for all five. Unzip it into the Bannerlord folder. Settings files are not
 in the package, so an install over existing folders keeps your settings; a fresh install
 writes defaults. When you bump a mod's `<Version>` in its `.csproj`, bump `SubModule.xml` too:
 the script refuses to package a mismatch.
