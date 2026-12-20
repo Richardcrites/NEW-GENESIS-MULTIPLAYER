@@ -8,7 +8,7 @@ namespace WesterosKings;
 
 public class SubModule : MBSubModuleBase
 {
-	public const string Version = "2.10.13";
+	public const string Version = "2.10.14";
 
 	private static bool _installed;
 
@@ -111,6 +111,7 @@ public class SubModule : MBSubModuleBase
 		try
 		{
 			mission?.AddMissionBehavior(new SpoilsLogic());
+			mission?.AddMissionBehavior(new WhistleLogic());
 		}
 		catch (Exception ex0)
 		{

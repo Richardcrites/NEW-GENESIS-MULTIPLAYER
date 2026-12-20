@@ -508,6 +508,10 @@ public class Settings
 
 	public bool FollowJoinBattles = true;
 
+	public bool Whistle = true;
+
+	public string WhistleKey = "H";
+
 	public bool KeepStolenHorses = true;
 
 	public bool StolenHorseHarness = true;
