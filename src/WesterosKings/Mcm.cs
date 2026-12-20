@@ -119,6 +119,8 @@ internal static class Mcm
 		B("6. AI Influence", "RoadTalkKey", "Talk key in scenes", "Key name, e.g. T."),
 		B("6. AI Influence", "JournalKey", "Journal key (on the map)", "Opens your journal: knightly standing, reflections, your true parent. Key name, e.g. F7. Empty = none."),
 		B("6. AI Influence", "RoadTalkNeedsAlt", "Talk key needs Alt", string.Empty),
+		B("7. Pacing & general", "KeepStolenHorses", "Keep horses taken in battle", "Mount an enemy's horse in a field battle and it is yours: if you ride it off the field, or you win and it is still alive."),
+		B("7. Pacing & general", "StolenHorseHarness", "...with its saddle and barding", "The harness it wore comes with it."),
 		N("7. Pacing & general", "MaxPromptsPerDay", "Popups a day", 1f, 12f, "Story beats and replies to your own actions don't count."),
 		N("7. Pacing & general", "MinHoursBetweenPrompts", "Hours between popups", 0f, 24f, string.Empty),
 		B("7. Pacing & general", "ShowMessages", "Show messages", string.Empty),

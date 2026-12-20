@@ -8,7 +8,7 @@ namespace WesterosKings;
 
 public class SubModule : MBSubModuleBase
 {
-	public const string Version = "2.10.11";
+	public const string Version = "2.10.12";
 
 	private static bool _installed;
 
@@ -107,6 +107,14 @@ public class SubModule : MBSubModuleBase
 		if (Campaign.Current == null)
 		{
 			return;
+		}
+		try
+		{
+			mission?.AddMissionBehavior(new SpoilsLogic());
+		}
+		catch (Exception ex0)
+		{
+			Cfg.Log("spoils: " + ex0.Message);
 		}
 		foreach (WkSystem system in WkBehavior.Systems)
 		{

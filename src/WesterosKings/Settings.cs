@@ -506,6 +506,10 @@ public class Settings
 
 	public bool FollowJoinBattles = true;
 
+	public bool KeepStolenHorses = true;
+
+	public bool StolenHorseHarness = true;
+
 	public float FollowJoinDistance = 8f;
 
 	public float FollowCatchUpDistance = 3f;
