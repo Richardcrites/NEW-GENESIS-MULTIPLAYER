@@ -245,7 +245,8 @@ public class TrainingYard : WkSystem
 		skill = skill ?? W.BestMeleeSkill(mainHero) ?? DefaultSkills.OneHanded;
 		float num2 = ((blows <= 0) ? 0f : ((float)clean / (float)blows));
 		float num3 = ((knight == null) ? 1f : Cfg.S.YardKnightBonus);
-		int num4 = (int)((float)(num * Cfg.S.YardXpPerBlow) * num3 * (0.5f + num2));
+		float tired = Math.Max(0f, Math.Min(1f, Cfg.S.YardTiredFactor));
+		int num4 = (int)(((float)num + (float)(blows - num) * tired) * (float)Cfg.S.YardXpPerBlow * num3 * (0.5f + num2));
 		if (num4 > 0)
 		{
 			mainHero.AddSkillXp(skill, num4);
@@ -261,7 +262,7 @@ public class TrainingYard : WkSystem
 			}
 			Aii.Note(knight, string.Concat("You watched your squire ", mainHero.Name, " drill at the pells in the yard: ", blows, " blows, ", clean, " of them clean - ", text, "."));
 		}
-		Cfg.Log(string.Concat("Training yard: ", blows, " blows (", clean, " clean), ", num, " counted, ", skill.Name, " +", num4));
-		Cfg.Say(string.Concat("At the pells: ", blows, " blows, ", clean, " clean - ", text, ". ", skill.Name, " +", num4, ", Athletics +", num4 / 4, " XP", (num >= blows) ? string.Empty : ((num != 0) ? " (the rest was past the day's good)" : " (you've had all the good of the pells today)"), "."));
+		Cfg.Log(string.Concat("Training yard: ", blows, " blows (", clean, " clean), ", num, " counted full, ", blows - num, " tired, ", skill.Name, " +", num4));
+		Cfg.Say(string.Concat("At the pells: ", blows, " blows, ", clean, " clean - ", text, ". ", skill.Name, " +", num4, ", Athletics +", num4 / 4, " XP", (num >= blows) ? string.Empty : ((tired <= 0f) ? ((num != 0) ? " (the rest was past the day's good)" : " (you've had all the good of the pells today)") : (" (past " + Cfg.S.YardBlowsPerDay + " blows today, your arms are tired: those teach " + (int)Math.Round(tired * 100f) + "% as much)")), "."));
 	}
 }

@@ -492,6 +492,8 @@ public class Settings
 
 	public int YardBlowsPerDay = 80;
 
+	public float YardTiredFactor = 0.25f;
+
 	public float YardKnightBonus = 1.5f;
 
 	public string StartArmorSellsword = "bronn_armor1";
